@@ -1,0 +1,2456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Everybody Up Level 2 - Ms Chiem English</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      font-size: 16px;
+    }
+    h1, h2, h3, h4, h5, h6, .heading-font {
+      font-family: 'Baloo 2', cursive;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #dcfce7;
+      border-radius: 10px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #10b981;
+      border-radius: 10px;
+    }
+    .bubble-btn {
+      position: relative;
+      transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .bubble-btn:active {
+      transform: scale(0.92);
+    }
+    .card-hover {
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .card-hover:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.3);
+    }
+    .mindmap-bg {
+      background-image: radial-gradient(#fdba74 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+      background-color: #fffbf0;
+    }
+    .flip-card {
+      perspective: 1000px;
+    }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card-flipped {
+      transform: rotateY(180deg);
+    }
+    .flip-card-front, .flip-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 1.25rem;
+    }
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+    .animate-fadeIn {
+      animation: fadeIn 0.4s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+
+<body class="bg-[#f0fdf4] text-slate-800 min-h-screen">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    const apiKey = ""; // Gemini API Key if needed for AI features
+
+    const DATA = [
+      {
+        id: "welcome", title: "WELCOME", icon: "fa-door-open", color: "from-orange-400 to-orange-600",
+        lessons: [
+          {
+            id: "w_l1", name: "Lesson 1: Classroom Commands",
+            vocab: [
+              { word: "come to the board", viet: "đi lên bảng", emoji: "🏫", phonics: "[kʌm tuː ðə bɔːrd]" },
+              { word: "write", viet: "viết", emoji: "✍️", phonics: "[raɪt]" },
+              { word: "open your book", viet: "mở sách ra", emoji: "📖", phonics: "[ˈoʊpən jɔːr bʊk]" },
+              { word: "read", viet: "đọc", emoji: "📚", phonics: "[riːd]" },
+              { word: "spell", viet: "đánh vần", emoji: "🔤", phonics: "[spel]" },
+              { word: "close your book", viet: "đóng sách lại", emoji: "📕", phonics: "[kloʊz jɔːr bʊk]" }
+            ],
+            sentences: [
+              { eng: "Come to the board, please.", vi: "Vui lòng đi lên bảng." },
+              { eng: "Open your book, please.", vi: "Vui lòng mở sách ra." },
+              { eng: "Can you spell your name?", vi: "Bạn có thể đánh vần tên mình không?" },
+              { eng: "Close your book and listen.", vi: "Hãy đóng sách lại và lắng nghe." }
+            ]
+          },
+          {
+            id: "w_l2", name: "Lesson 2: Days of the Week",
+            vocab: [
+              { word: "Sunday", viet: "Chủ nhật", emoji: "☀️", phonics: "[ˈsʌndeɪ]" },
+              { word: "Monday", viet: "Thứ hai", emoji: "📅", phonics: "[ˈmʌndeɪ]" },
+              { word: "Tuesday", viet: "Thứ ba", emoji: "📅", phonics: "[ˈtjuːzdeɪ]" },
+              { word: "Wednesday", viet: "Thứ tư", emoji: "📅", phonics: "[ˈwenzdeɪ]" },
+              { word: "Thursday", viet: "Thứ năm", emoji: "📅", phonics: "[ˈθɜːrzdeɪ]" },
+              { word: "Friday", viet: "Thứ sáu", emoji: "📅", phonics: "[ˈfraɪdeɪ]" },
+              { word: "Saturday", viet: "Thứ bảy", emoji: "📅", phonics: "[ˈsætərdeɪ]" }
+            ],
+            sentences: [
+              { eng: "What day is it today?", vi: "Hôm nay là thứ mấy?" },
+              { eng: "It's Sunday.", vi: "Hôm nay là Chủ nhật." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "u1", title: "UNIT 1: HOW WE FEEL", icon: "fa-face-laugh-beam", color: "from-emerald-500 to-green-700",
+        lessons: [
+          {
+            id: "u1_l1", name: "Lesson 1: Feelings",
+            vocab: [
+              { word: "happy", viet: "vui vẻ", emoji: "😊", phonics: "[ˈhæpi]" },
+              { word: "sad", viet: "buồn bã", emoji: "😢", phonics: "[sæd]" },
+              { word: "hot", viet: "nóng", emoji: "🥵", phonics: "[hɑːt]" },
+              { word: "cold", viet: "lạnh", emoji: "🥶", phonics: "[koʊld]" },
+              { word: "hungry", viet: "đói bụng", emoji: "😋", phonics: "[ˈhʌŋɡri]" },
+              { word: "thirsty", viet: "khát nước", emoji: "🥤", phonics: "[ˈθɜːrsti]" }
+            ],
+            sentences: [
+              { eng: "I'm happy. I'm not sad.", vi: "Tớ vui vẻ. Tớ không buồn bã." },
+              { eng: "Are you happy? Yes, I am.", vi: "Bạn có vui không? Vâng, tớ có." },
+              { eng: "Are you happy? No, I'm not.", vi: "Bạn có vui không? Không, tớ không." }
+            ]
+          },
+          {
+            id: "u1_l2", name: "Lesson 2: States",
+            vocab: [
+              { word: "sick", viet: "bị ốm", emoji: "🤒", phonics: "[sɪk]" },
+              { word: "tired", viet: "mệt mỏi", emoji: "🥱", phonics: "[ˈtaɪərd]" },
+              { word: "bored", viet: "chán nản", emoji: "😑", phonics: "[bɔːrd]" },
+              { word: "excited", viet: "hào hứng", emoji: "🤩", phonics: "[ɪkˈsaɪtɪd]" }
+            ],
+            sentences: [
+              { eng: "He's sick. She's tired.", vi: "Cậu ấy bị ốm. Cô ấy mệt mỏi." },
+              { eng: "Is he sick? Yes, he is.", vi: "Cậu ấy bị ốm phải không? Vâng, đúng vậy." },
+              { eng: "Is she sick? No, she isn't.", vi: "Cô ấy bị ốm phải không? Không, cô ấy không." }
+            ]
+          },
+          {
+            id: "u1_l3", name: "Lesson 3: Story (Are You OK?)",
+            vocab: [
+              { word: "ouch", viet: "Ái (kêu đau)", emoji: "😭", phonics: "[aʊtʃ]" },
+              { word: "wrong", viet: "sai, có vấn đề", emoji: "❓", phonics: "[rɔːŋ]" },
+              { word: "leg", viet: "chân", emoji: "🦵", phonics: "[leɡ]" },
+              { word: "hurt", viet: "đau, bị thương", emoji: "🩹", phonics: "[hɜːrt]" }
+            ],
+            sentences: [
+              { eng: "Ouch! What's wrong?", vi: "Ái! Có chuyện gì thế?" },
+              { eng: "My leg hurts.", vi: "Chân của tớ bị đau." }
+            ]
+          },
+          {
+            id: "u1_l4", name: "Lesson 4: Science (The Senses)",
+            vocab: [
+              { word: "see", viet: "nhìn, thấy", emoji: "👁️", phonics: "[siː]" },
+              { word: "hear", viet: "nghe", emoji: "👂", phonics: "[hɪr]" },
+              { word: "smell", viet: "ngửi", emoji: "👃", phonics: "[smel]" },
+              { word: "taste", viet: "nếm", emoji: "👅", phonics: "[teɪst]" },
+              { word: "touch", viet: "chạm, sờ", emoji: "👉", phonics: "[tʌtʃ]" }
+            ],
+            sentences: [
+              { eng: "What can he see? He can see a bird.", vi: "Cậu ấy có thể nhìn thấy gì? Cậu ấy có thể nhìn thấy một chú chim." },
+              { eng: "What can she see? She can see a bird.", vi: "Cô ấy có thể nhìn thấy gì? Cô ấy có thể nhìn thấy một chú chim." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "u2", title: "UNIT 2: IN TOWN", icon: "fa-city", color: "from-pink-500 to-rose-600",
+        lessons: [
+          {
+            id: "u2_l1", name: "Lesson 1: Jobs 1",
+            vocab: [
+              { word: "doctor", viet: "bác sĩ", emoji: "🩺", phonics: "[ˈdɑːktər]" },
+              { word: "nurse", viet: "y tá", emoji: "👩‍⚕️", phonics: "[nɜːrs]" },
+              { word: "teacher", viet: "giáo viên", emoji: "👩‍🏫", phonics: "[ˈtiːtʃər]" },
+              { word: "student", viet: "học sinh", emoji: "🎒", phonics: "[ˈstuːdnt]" },
+              { word: "pilot", viet: "phi công", emoji: "👨‍✈️", phonics: "[ˈpaɪlət]" },
+              { word: "cook", viet: "đầu bếp", emoji: "👨‍🍳", phonics: "[kʊk]" }
+            ],
+            sentences: [
+              { eng: "He's a doctor. She isn't a nurse.", vi: "Cậu ấy là bác sĩ. Cô ấy không phải là y tá." },
+              { eng: "Is he a doctor? Yes, he is.", vi: "Cậu ấy là bác sĩ phải không? Vâng, đúng vậy." },
+              { eng: "Is she a doctor? No, she isn't.", vi: "Cô ấy là bác sĩ phải không? Không, cô ấy không." }
+            ]
+          },
+          {
+            id: "u2_l2", name: "Lesson 2: Jobs 2",
+            vocab: [
+              { word: "police officer", viet: "cảnh sát", emoji: "👮", phonics: "[pəˈliːs ˈɑːfɪsər]" },
+              { word: "firefighter", viet: "lính cứu hỏa", emoji: "🧑‍🚒", phonics: "[ˈfaɪərfaɪtər]" },
+              { word: "bus driver", viet: "tài xế xe buýt", emoji: "🚌", phonics: "[bʌs ˈdraɪvər]" },
+              { word: "soccer player", viet: "cầu thủ bóng đá", emoji: "⚽", phonics: "[ˈsɑːkər ˈpleɪər]" }
+            ],
+            sentences: [
+              { eng: "They're police officers. They aren't firefighters.", vi: "Họ là cảnh sát. Họ không phải là lính cứu hỏa." },
+              { eng: "Are they police officers? Yes, they are.", vi: "Họ là cảnh sát phải không? Vâng, đúng vậy." },
+              { eng: "Are they police officers? No, they aren't.", vi: "Họ là cảnh sát phải không? Không, họ không phải." }
+            ]
+          },
+          {
+            id: "u2_l3", name: "Lesson 3: Story (Oh, Danny)",
+            vocab: [
+              { word: "excuse me", viet: "xin lỗi cho hỏi", emoji: "👋", phonics: "[ɪkˈskjuːz miː]" },
+              { word: "borrow", viet: "mượn", emoji: "📲", phonics: "[ˈbɑːroʊ]" },
+              { word: "phone", viet: "điện thoại", emoji: "📱", phonics: "[foʊn]" },
+              { word: "sure", viet: "chắc chắn rồi", emoji: "👍", phonics: "[ʃʊr]" }
+            ],
+            sentences: [
+              { eng: "Excuse me. May I borrow your phone?", vi: "Xin lỗi. Tớ có thể mượn điện thoại của bạn không?" },
+              { eng: "Sure. Here you are. Thanks.", vi: "Chắc chắn rồi. Của bạn đây. Cảm ơn." }
+            ]
+          },
+          {
+            id: "u2_l4", name: "Lesson 4: Social Studies (Places)",
+            vocab: [
+              { word: "hospital", viet: "bệnh viện", emoji: "🏥", phonics: "[ˈhɑːspɪtl]" },
+              { word: "school", viet: "trường học", emoji: "🏫", phonics: "[skuːl]" },
+              { word: "home", viet: "nhà", emoji: "🏡", phonics: "[hoʊm]" },
+              { word: "restaurant", viet: "nhà hàng", emoji: "🍽️", phonics: "[ˈrestrɑːnt]" }
+            ],
+            sentences: [
+              { eng: "Where's the doctor? He's at the hospital.", vi: "Bác sĩ ở đâu? Cậu ấy đang ở bệnh viện." },
+              { eng: "Where's the doctor? She's at the hospital.", vi: "Bác sĩ ở đâu? Cô ấy đang ở bệnh viện." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "c1", title: "CHECK UP 1: UNITS 1 & 2", icon: "fa-circle-check", color: "from-teal-500 to-emerald-600",
+        lessons: [
+          {
+            id: "c1_l1", name: "Check Up Review 1",
+            vocab: [
+              { word: "happy", viet: "vui vẻ", emoji: "😊", phonics: "[ˈhæpi]" },
+              { word: "sad", viet: "buồn bã", emoji: "😢", phonics: "[sæd]" },
+              { word: "doctor", viet: "bác sĩ", emoji: "🩺", phonics: "[ˈdɑːktər]" },
+              { word: "police officer", viet: "cảnh sát", emoji: "👮", phonics: "[pəˈliːs ˈɑːfɪsər]" }
+            ],
+            sentences: [
+              { eng: "Are you happy? Yes, I am. No, I'm not.", vi: "Bạn có vui không? Vâng, tôi có./ Không, tôi không." },
+              { eng: "Is she a pilot? Yes, she is.", vi: "Cô ấy là phi công phải không? Vâng, đúng thế." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "p1", title: "PHONICS 1: c, g, h, j, k, x", icon: "fa-language", color: "from-orange-500 to-pink-500",
+        lessons: [
+          {
+            id: "p1_l1", name: "Phonics Sounds 1",
+            vocab: [
+              { word: "cub", viet: "thú con", emoji: "🐻", phonics: "[kʌb]" },
+              { word: "cave", viet: "hang động", emoji: "🦇", phonics: "[keɪv]" },
+              { word: "girl", viet: "cô bé", emoji: "👧", phonics: "[ɡɜːrl]" },
+              { word: "game", viet: "trò chơi", emoji: "🎮", phonics: "[ɡeɪm]" }
+            ],
+            sentences: [
+              { eng: "The girl is in the cave.", vi: "Cô bé đang ở trong hang động." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "u3", title: "UNIT 3: THINGS TO EAT", icon: "fa-utensils", color: "from-emerald-400 to-green-600",
+        lessons: [
+          {
+            id: "u3_l1", name: "Lesson 1: Foods",
+            vocab: [
+              { word: "soup", viet: "súp, canh", emoji: "🍲", phonics: "[suːp]" },
+              { word: "salad", viet: "rau trộn", emoji: "🥗", phonics: "[ˈsæləd]" },
+              { word: "spaghetti", viet: "mì Ý", emoji: "🍝", phonics: "[spəˈɡeti]" },
+              { word: "french fries", viet: "khoai tây chiên", emoji: "🍟", phonics: "[ˌfrentʃ ˈfraɪz]" },
+              { word: "steak", viet: "bít tết", emoji: "🥩", phonics: "[steɪk]" },
+              { word: "eggs", viet: "trứng", emoji: "🥚", phonics: "[eɡz]" }
+            ],
+            sentences: [
+              { eng: "I want soup. I don't want soup.", vi: "Tớ muốn ăn súp. Tớ không muốn ăn súp." },
+              { eng: "What do you want? What does he want?", vi: "Bạn muốn gì? Cậu ấy muốn gì?" }
+            ]
+          },
+          {
+            id: "u3_l2", name: "Lesson 2: Fruits",
+            vocab: [
+              { word: "apple", viet: "quả táo", emoji: "🍎", phonics: "[ˈæpl]" },
+              { word: "banana", viet: "quả chuối", emoji: "🍌", phonics: "[bəˈnænə]" },
+              { word: "orange", viet: "quả cam", emoji: "🍊", phonics: "[ˈɔːrɪndʒ]" },
+              { word: "peach", viet: "quả đào", emoji: "🍑", phonics: "[piːtʃ]" }
+            ],
+            sentences: [
+              { eng: "I have apples. I don't have apples.", vi: "Tớ có táo. Tớ không có táo." },
+              { eng: "Do you have apples? Yes, I do.", vi: "Bạn có táo không? Có, tớ có." }
+            ]
+          },
+          {
+            id: "u3_l3", name: "Lesson 3: Story (Yes, Please)",
+            vocab: [
+              { word: "apple", viet: "quả táo", emoji: "🍎", phonics: "[ˈæpl]" },
+              { word: "banana", viet: "quả chuối", emoji: "🍌", phonics: "[bəˈnænə]" }
+            ],
+            sentences: [
+              { eng: "Do you want an apple? Yes, please.", vi: "Bạn muốn một quả táo chứ? Vâng, làm ơn." },
+              { eng: "Do you want an apple? No, thank you.", vi: "Bạn muốn một quả táo chứ? Không, cảm ơn bạn." }
+            ]
+          },
+          {
+            id: "u3_l4", name: "Lesson 4: Science (Dairy Products)",
+            vocab: [
+              { word: "milk", viet: "sữa", emoji: "🥛", phonics: "[mɪlk]" },
+              { word: "yogurt", viet: "sữa chua", emoji: "🍧", phonics: "[ˈjoʊɡərt]" },
+              { word: "cheese", viet: "phô mai", emoji: "🧀", phonics: "[tʃiːz]" },
+              { word: "butter", viet: "bơ", emoji: "🧈", phonics: "[ˈbʌtər]" }
+            ],
+            sentences: [
+              { eng: "Do you like milk? Yes, I do.", vi: "Bạn có thích sữa không? Vâng, tớ thích." },
+              { eng: "Do you like milk? No, I don't.", vi: "Bạn có thích sữa không? Không, tớ không thích." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "u4", title: "UNIT 4: THINGS TO WEAR", icon: "fa-shirt", color: "from-pink-400 to-orange-500",
+        lessons: [
+          {
+            id: "u4_l1", name: "Lesson 1: Clothes 1",
+            vocab: [
+              { word: "shirt", viet: "áo sơ mi", emoji: "👕", phonics: "[ʃɜːrt]" },
+              { word: "dress", viet: "váy liền", emoji: "👗", phonics: "[dres]" },
+              { word: "skirt", viet: "chân váy", emoji: "💃", phonics: "[skɜːrt]" },
+              { word: "pants", viet: "quần dài", emoji: "👖", phonics: "[pænts]" },
+              { word: "socks", viet: "đôi tất", emoji: "🧦", phonics: "[sɑːks]" },
+              { word: "shoes", viet: "đôi giày", emoji: "👟", phonics: "[ʃuːz]" }
+            ],
+            sentences: [
+              { eng: "What's he wearing? He's wearing a white shirt and gray pants.", vi: "Cậu ấy đang mặc gì? Cậu ấy đang mặc một chiếc áo sơ mi trắng và quần dài màu xám." },
+              { eng: "What's she wearing? She's wearing a dress.", vi: "Cô ấy đang mặc gì? Cô ấy đang mặc một chiếc váy liền." }
+            ]
+          },
+          {
+            id: "u4_l2", name: "Lesson 2: Clothes 2",
+            vocab: [
+              { word: "cap", viet: "mũ lưỡi trai", emoji: "🧢", phonics: "[kæp]" },
+              { word: "T-shirt", viet: "áo thun", emoji: "👕", phonics: "[ˈtiː ʃɜːrt]" },
+              { word: "shorts", viet: "quần đùi", emoji: "🩳", phonics: "[ʃɔːrts]" },
+              { word: "sneakers", viet: "giày thể thao", emoji: "👟", phonics: "[ˈsniːkərz]" }
+            ],
+            sentences: [
+              { eng: "What are you wearing? I'm wearing a red cap and green shorts.", vi: "Bạn đang mặc gì? Tớ đang đội một chiếc mũ đỏ và quần đùi xanh lá." },
+              { eng: "We're wearing red caps and green shorts.", vi: "Chúng tớ đang đội mũ lưỡi trai đỏ và mặc quần đùi xanh lá." }
+            ]
+          },
+          {
+            id: "u4_l3", name: "Lesson 3: Story (Where's Mom?)",
+            vocab: [
+              { word: "mother", viet: "mẹ", emoji: "👩", phonics: "[ˈmʌðər]" },
+              { word: "phone number", viet: "số điện thoại", emoji: "📞", phonics: "[foʊn ˈnʌmbər]" }
+            ],
+            sentences: [
+              { eng: "What's your phone number?", vi: "Số điện thoại của bạn là gì?" },
+              { eng: "It's 829-3071.", vi: "Đó là số 829-3071." }
+            ]
+          },
+          {
+            id: "u4_l4", name: "Lesson 4: Social Studies (Clothes)",
+            vocab: [
+              { word: "hat", viet: "mũ rộng vành", emoji: "👒", phonics: "[hæt]" },
+              { word: "coat", viet: "áo khoác", emoji: "🧥", phonics: "[koʊt]" },
+              { word: "sweater", viet: "áo len", emoji: "🧶", phonics: "[ˈswetər]" },
+              { word: "boots", viet: "đôi ủng, bốt", emoji: "👢", phonics: "[buːts]" }
+            ],
+            sentences: [
+              { eng: "Is he wearing a hat? Yes, he is.", vi: "Cậu ấy có đang đội mũ không? Vâng, có." },
+              { eng: "Is she wearing a hat? No, she isn't.", vi: "Cô ấy có đang đội mũ không? Không, cô ấy không." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "c2", title: "CHECK UP 2: UNITS 3 & 4", icon: "fa-circle-check", color: "from-teal-500 to-emerald-600",
+        lessons: [
+          {
+            id: "c2_l1", name: "Check Up Review 2",
+            vocab: [
+              { word: "spaghetti", viet: "mì Ý", emoji: "🍝", phonics: "[spəˈɡeti]" },
+              { word: "peach", viet: "quả đào", emoji: "🍑", phonics: "[piːtʃ]" },
+              { word: "dress", viet: "váy liền", emoji: "👗", phonics: "[dres]" },
+              { word: "sneakers", viet: "giày thể thao", emoji: "👟", phonics: "[ˈsniːkərz]" }
+            ],
+            sentences: [
+              { eng: "What do you want? I want spaghetti.", vi: "Bạn muốn ăn gì? Tớ muốn mì Ý." },
+              { eng: "What is she wearing? She is wearing a dress.", vi: "Cô ấy đang mặc gì? Cô ấy đang mặc một chiếc váy liền." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "p2", title: "PHONICS 2: a, e, i, o, u", icon: "fa-language", color: "from-orange-500 to-pink-500",
+        lessons: [
+          {
+            id: "p2_l1", name: "Short Vowel Sounds",
+            vocab: [
+              { word: "cat", viet: "con mèo", emoji: "🐱", phonics: "[kæt]" },
+              { word: "bed", viet: "cái giường", emoji: "🛏️", phonics: "[bed]" },
+              { word: "pig", viet: "con lợn", emoji: "🐷", phonics: "[pɪɡ]" },
+              { word: "dog", viet: "con chó", emoji: "🐶", phonics: "[dɔːɡ]" },
+              { word: "bug", viet: "con bọ", emoji: "🐛", phonics: "[bʌɡ]" }
+            ],
+            sentences: [
+              { eng: "The cat is on the bed.", vi: "Con mèo đang ở trên giường." },
+              { eng: "The bug is on the dog.", vi: "Con bọ đang ở trên con chó." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "u5", title: "UNIT 5: THINGS TO DO", icon: "fa-person-running", color: "from-blue-400 to-indigo-500",
+        lessons: [
+          {
+            id: "u5_l1", name: "Lesson 1: Actions",
+            vocab: [
+              { word: "read", viet: "đọc sách", emoji: "📖", phonics: "[riːd]" },
+              { word: "write", viet: "viết", emoji: "✍️", phonics: "[raɪt]" },
+              { word: "draw", viet: "vẽ", emoji: "🎨", phonics: "[drɔː]" },
+              { word: "talk", viet: "nói chuyện", emoji: "🗣️", phonics: "[tɔːk]" },
+              { word: "sing", viet: "hát", emoji: "🎤", phonics: "[sɪŋ]" },
+              { word: "dance", viet: "nhảy múa", emoji: "💃", phonics: "[dæns]" }
+            ],
+            sentences: [
+              { eng: "What are you doing? I'm reading.", vi: "Bạn đang làm gì vậy? Tớ đang đọc sách." },
+              { eng: "What are they doing? They're drawing.", vi: "Họ đang làm gì vậy? Họ đang vẽ." }
+            ]
+          },
+          {
+            id: "u5_l2", name: "Lesson 2: More Actions",
+            vocab: [
+              { word: "eat", viet: "ăn", emoji: "🍽️", phonics: "[iːt]" },
+              { word: "drink", viet: "uống", emoji: "🥤", phonics: "[drɪŋk]" },
+              { word: "sleep", viet: "ngủ", emoji: "😴", phonics: "[sliːp]" },
+              { word: "play", viet: "chơi", emoji: "⚽", phonics: "[pleɪ]" }
+            ],
+            sentences: [
+              { eng: "Is he eating? Yes, he is.", vi: "Cậu ấy đang ăn phải không? Vâng, đúng vậy." },
+              { eng: "Are they sleeping? No, they aren't. They're playing.", vi: "Họ đang ngủ phải không? Không. Họ đang chơi." }
+            ]
+          },
+          {
+            id: "u5_l3", name: "Lesson 3: Story (Let's Play)",
+            vocab: [
+              { word: "play", viet: "chơi", emoji: "🎮", phonics: "[pleɪ]" },
+              { word: "guitar", viet: "đàn ghi-ta", emoji: "🎸", phonics: "[ɡɪˈtɑːr]" },
+              { word: "listen", viet: "lắng nghe", emoji: "🎧", phonics: "[ˈlɪsn]" },
+              { word: "music", viet: "âm nhạc", emoji: "🎵", phonics: "[ˈmjuːzɪk]" }
+            ],
+            sentences: [
+              { eng: "Let's play the guitar.", vi: "Cùng chơi đàn ghi-ta nào." },
+              { eng: "Let's listen to music.", vi: "Cùng nghe nhạc nhé." }
+            ]
+          },
+          {
+            id: "u5_l4", name: "Lesson 4: Activities",
+            vocab: [
+              { word: "play the guitar", viet: "chơi ghi-ta", emoji: "🎸", phonics: "[pleɪ ðə ɡɪˈtɑːr]" },
+              { word: "listen to music", viet: "nghe nhạc", emoji: "🎧", phonics: "[ˈlɪsn tuː ˈmjuːzɪk]" },
+              { word: "watch TV", viet: "xem tivi", emoji: "📺", phonics: "[wɑːtʃ ˌtiːˈviː]" },
+              { word: "do homework", viet: "làm bài tập", emoji: "📝", phonics: "[duː ˈhoʊmwɜːrk]" }
+            ],
+            sentences: [
+              { eng: "I listen to music every day.", vi: "Tớ nghe nhạc mỗi ngày." },
+              { eng: "She does homework in the evening.", vi: "Cô ấy làm bài tập về nhà vào buổi tối." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "u6", title: "UNIT 6: MY HOUSE", icon: "fa-house", color: "from-sky-400 to-blue-500",
+        lessons: [
+          {
+            id: "u6_l1", name: "Lesson 1: Rooms",
+            vocab: [
+              { word: "bedroom", viet: "phòng ngủ", emoji: "🛏️", phonics: "[ˈbedruːm]" },
+              { word: "bathroom", viet: "phòng tắm", emoji: "🛁", phonics: "[ˈbæθruːm]" },
+              { word: "living room", viet: "phòng khách", emoji: "🛋️", phonics: "[ˈlɪvɪŋ ruːm]" },
+              { word: "dining room", viet: "phòng ăn", emoji: "🍽️", phonics: "[ˈdaɪnɪŋ ruːm]" },
+              { word: "kitchen", viet: "nhà bếp", emoji: "🍳", phonics: "[ˈkɪtʃɪn]" },
+              { word: "yard", viet: "sân", emoji: "🏡", phonics: "[jɑːrd]" }
+            ],
+            sentences: [
+              { eng: "Where's the bed? It's in the bedroom.", vi: "Cái giường ở đâu? Nó ở trong phòng ngủ." },
+              { eng: "Where's the sofa? It's in the living room.", vi: "Ghế sô-pha ở đâu? Nó ở trong phòng khách." }
+            ]
+          },
+          {
+            id: "u6_l2", name: "Lesson 2: Things in the House",
+            vocab: [
+              { word: "bed", viet: "cái giường", emoji: "🛏️", phonics: "[bed]" },
+              { word: "bathtub", viet: "bồn tắm", emoji: "🛁", phonics: "[ˈbæθtʌb]" },
+              { word: "sofa", viet: "ghế sô-pha", emoji: "🛋️", phonics: "[ˈsoʊfə]" },
+              { word: "stove", viet: "bếp lò", emoji: "🍳", phonics: "[stoʊv]" },
+              { word: "lamp", viet: "cái đèn", emoji: "💡", phonics: "[læmp]" },
+              { word: "sink", viet: "bồn rửa", emoji: "🚰", phonics: "[sɪŋk]" }
+            ],
+            sentences: [
+              { eng: "There's a bed in the bedroom.", vi: "Có một cái giường ở trong phòng ngủ." },
+              { eng: "There's a stove in the kitchen.", vi: "Có một cái bếp lò ở trong nhà bếp." }
+            ]
+          },
+          {
+            id: "u6_l3", name: "Lesson 3: Story (Where is it?)",
+            vocab: [
+              { word: "where", viet: "ở đâu", emoji: "❓", phonics: "[wer]" },
+              { word: "find", viet: "tìm kiếm", emoji: "🔍", phonics: "[faɪnd]" },
+              { word: "under", viet: "bên dưới", emoji: "👇", phonics: "[ˈʌndər]" },
+              { word: "on", viet: "ở trên", emoji: "👆", phonics: "[ɑːn]" }
+            ],
+            sentences: [
+              { eng: "Where is my book? I can't find it.", vi: "Sách của tớ ở đâu? Tớ không thể tìm thấy nó." },
+              { eng: "It's under the bed.", vi: "Nó ở bên dưới cái giường." }
+            ]
+          },
+          {
+            id: "u6_l4", name: "Lesson 4: Prepositions",
+            vocab: [
+              { word: "in", viet: "ở trong", emoji: "📥", phonics: "[ɪn]" },
+              { word: "on", viet: "ở trên", emoji: "📤", phonics: "[ɑːn]" },
+              { word: "under", viet: "ở dưới", emoji: "⏬", phonics: "[ˈʌndər]" },
+              { word: "by", viet: "ở cạnh", emoji: "↔️", phonics: "[baɪ]" }
+            ],
+            sentences: [
+              { eng: "The cat is by the lamp.", vi: "Con mèo đang ở cạnh chiếc đèn." },
+              { eng: "The bug is under the rug.", vi: "Con bọ đang ở dưới tấm thảm." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "c3", title: "CHECK UP 3: UNITS 5 & 6", icon: "fa-circle-check", color: "from-teal-500 to-emerald-600",
+        lessons: [
+          {
+            id: "c3_l1", name: "Check Up Review 3",
+            vocab: [
+              { word: "read", viet: "đọc", emoji: "📖", phonics: "[riːd]" },
+              { word: "dance", viet: "nhảy múa", emoji: "💃", phonics: "[dæns]" },
+              { word: "bedroom", viet: "phòng ngủ", emoji: "🛏️", phonics: "[ˈbedruːm]" },
+              { word: "sofa", viet: "ghế sô-pha", emoji: "🛋️", phonics: "[ˈsoʊfə]" }
+            ],
+            sentences: [
+              { eng: "What are you doing? I am reading.", vi: "Bạn đang làm gì thế? Tớ đang đọc sách." },
+              { eng: "Where's the sofa? It's in the living room.", vi: "Ghế sô-pha ở đâu? Nó ở phòng khách." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "p3", title: "PHONICS 3: sh, ch, th, ph", icon: "fa-language", color: "from-orange-500 to-pink-500",
+        lessons: [
+          {
+            id: "p3_l1", name: "Consonant Digraphs",
+            vocab: [
+              { word: "sheep", viet: "con cừu", emoji: "🐑", phonics: "[ʃiːp]" },
+              { word: "chair", viet: "cái ghế", emoji: "🪑", phonics: "[tʃer]" },
+              { word: "three", viet: "số 3", emoji: "3️⃣", phonics: "[θriː]" },
+              { word: "phone", viet: "điện thoại", emoji: "📱", phonics: "[foʊn]" }
+            ],
+            sentences: [
+              { eng: "Three sheep are on the chair.", vi: "Ba con cừu đang ở trên chiếc ghế." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "u7", title: "UNIT 7: MY DAY", icon: "fa-sun", color: "from-amber-400 to-yellow-500",
+        lessons: [
+          {
+            id: "u7_l1", name: "Lesson 1: Routines",
+            vocab: [
+              { word: "wake up", viet: "thức dậy", emoji: "🥱", phonics: "[weɪk ʌp]" },
+              { word: "eat breakfast", viet: "ăn sáng", emoji: "🥞", phonics: "[iːt ˈbrekfəst]" },
+              { word: "go to school", viet: "đi học", emoji: "🎒", phonics: "[ɡoʊ tuː skuːl]" },
+              { word: "come home", viet: "về nhà", emoji: "🏡", phonics: "[kʌm hoʊm]" },
+              { word: "eat dinner", viet: "ăn tối", emoji: "🍲", phonics: "[iːt ˈdɪnər]" },
+              { word: "go to bed", viet: "đi ngủ", emoji: "🛌", phonics: "[ɡoʊ tuː bed]" }
+            ],
+            sentences: [
+              { eng: "I wake up at six o'clock.", vi: "Tớ thức dậy lúc 6 giờ đúng." },
+              { eng: "He goes to school at seven o'clock.", vi: "Cậu ấy đi học lúc 7 giờ đúng." }
+            ]
+          },
+          {
+            id: "u7_l2", name: "Lesson 2: Times of Day",
+            vocab: [
+              { word: "in the morning", viet: "vào buổi sáng", emoji: "🌅", phonics: "[ɪn ðə ˈmɔːrnɪŋ]" },
+              { word: "in the afternoon", viet: "vào buổi chiều", emoji: "🌇", phonics: "[ɪn ðə ˌæftərˈnuːn]" },
+              { word: "in the evening", viet: "vào buổi tối", emoji: "🌆", phonics: "[ɪn ðə ˈiːvnɪŋ]" },
+              { word: "at night", viet: "vào ban đêm", emoji: "🌃", phonics: "[ət naɪt]" }
+            ],
+            sentences: [
+              { eng: "I eat breakfast in the morning.", vi: "Tớ ăn sáng vào buổi sáng." },
+              { eng: "I go to bed at night.", vi: "Tớ đi ngủ vào ban đêm." }
+            ]
+          },
+          {
+            id: "u7_l3", name: "Lesson 3: Story (Good Morning)",
+            vocab: [
+              { word: "good morning", viet: "chào buổi sáng", emoji: "☀️", phonics: "[ɡʊd ˈmɔːrnɪŋ]" },
+              { word: "time", viet: "thời gian", emoji: "⏰", phonics: "[taɪm]" },
+              { word: "late", viet: "muộn, trễ", emoji: "🏃", phonics: "[leɪt]" },
+              { word: "hurry", viet: "nhanh lên", emoji: "💨", phonics: "[ˈhɜːri]" }
+            ],
+            sentences: [
+              { eng: "Good morning! It's time for school.", vi: "Chào buổi sáng! Đến giờ đi học rồi." },
+              { eng: "Hurry up! We are late.", vi: "Nhanh lên nào! Chúng ta trễ rồi." }
+            ]
+          },
+          {
+            id: "u7_l4", name: "Lesson 4: Subjects",
+            vocab: [
+              { word: "English", viet: "môn tiếng Anh", emoji: "🔤", phonics: "[ˈɪŋɡlɪʃ]" },
+              { word: "math", viet: "môn Toán", emoji: "🔢", phonics: "[mæθ]" },
+              { word: "science", viet: "môn Khoa học", emoji: "🔬", phonics: "[ˈsaɪəns]" },
+              { word: "art", viet: "môn Mỹ thuật", emoji: "🎨", phonics: "[ɑːrt]" }
+            ],
+            sentences: [
+              { eng: "When do you have English? I have English on Monday.", vi: "Khi nào bạn có môn tiếng Anh? Tớ có môn tiếng Anh vào thứ Hai." },
+              { eng: "He has math on Tuesday.", vi: "Cậu ấy có môn Toán vào thứ Ba." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "u8", title: "UNIT 8: MY BODY", icon: "fa-child", color: "from-purple-400 to-fuchsia-500",
+        lessons: [
+          {
+            id: "u8_l1", name: "Lesson 1: Body Parts",
+            vocab: [
+              { word: "head", viet: "cái đầu", emoji: "👱", phonics: "[hed]" },
+              { word: "arm", viet: "cánh tay", emoji: "💪", phonics: "[ɑːrm]" },
+              { word: "hand", viet: "bàn tay", emoji: "🖐️", phonics: "[hænd]" },
+              { word: "finger", viet: "ngón tay", emoji: "☝️", phonics: "[ˈfɪŋɡər]" },
+              { word: "leg", viet: "cái chân", emoji: "🦵", phonics: "[leɡ]" },
+              { word: "foot", viet: "bàn chân", emoji: "🦶", phonics: "[fʊt]" }
+            ],
+            sentences: [
+              { eng: "This is my head.", vi: "Đây là đầu của tớ." },
+              { eng: "These are my arms.", vi: "Đây là những cánh tay của tớ." }
+            ]
+          },
+          {
+            id: "u8_l2", name: "Lesson 2: Face Parts",
+            vocab: [
+              { word: "eyes", viet: "đôi mắt", emoji: "👀", phonics: "[aɪz]" },
+              { word: "ears", viet: "đôi tai", emoji: "👂", phonics: "[ɪrz]" },
+              { word: "mouth", viet: "cái miệng", emoji: "👄", phonics: "[maʊθ]" },
+              { word: "nose", viet: "cái mũi", emoji: "👃", phonics: "[noʊz]" }
+            ],
+            sentences: [
+              { eng: "I can see with my eyes.", vi: "Tớ có thể nhìn bằng đôi mắt của mình." },
+              { eng: "I can hear with my ears.", vi: "Tớ có thể nghe bằng đôi tai của mình." }
+            ]
+          },
+          {
+            id: "u8_l3", name: "Lesson 3: Story (I'm Sorry)",
+            vocab: [
+              { word: "sorry", viet: "xin lỗi", emoji: "🙇", phonics: "[ˈsɑːri]" },
+              { word: "that's OK", viet: "không sao đâu", emoji: "👍", phonics: "[ðæts ˌoʊˈkeɪ]" },
+              { word: "careful", viet: "cẩn thận", emoji: "⚠️", phonics: "[ˈkerfl]" },
+              { word: "watch out", viet: "coi chừng", emoji: "👀", phonics: "[wɑːtʃ aʊt]" }
+            ],
+            sentences: [
+              { eng: "I'm sorry. That's OK.", vi: "Tớ xin lỗi. Không sao đâu." },
+              { eng: "Please be careful. Watch out!", vi: "Vui lòng cẩn thận nhé. Coi chừng!" }
+            ]
+          },
+          {
+            id: "u8_l4", name: "Lesson 4: Health Habits",
+            vocab: [
+              { word: "wash my face", viet: "rửa mặt", emoji: "🧼", phonics: "[wɑːʃ maɪ feɪs]" },
+              { word: "wash my hands", viet: "rửa tay", emoji: "🚰", phonics: "[wɑːʃ maɪ hændz]" },
+              { word: "brush my hair", viet: "chải tóc", emoji: "💇", phonics: "[brʌʃ maɪ her]" },
+              { word: "brush my teeth", viet: "đánh răng", emoji: "🪥", phonics: "[brʌʃ maɪ tiːθ]" }
+            ],
+            sentences: [
+              { eng: "What can you do? I can wash my face.", vi: "Bạn có thể làm gì? Tớ có thể rửa mặt." },
+              { eng: "I brush my teeth every day.", vi: "Tớ đánh răng mỗi ngày." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "c4", title: "CHECK UP 4: UNITS 7 & 8", icon: "fa-circle-check", color: "from-teal-500 to-emerald-600",
+        lessons: [
+          {
+            id: "c4_l1", name: "Check Up Review 4",
+            vocab: [
+              { word: "wake up", viet: "thức dậy", emoji: "🥱", phonics: "[weɪk ʌp]" },
+              { word: "science", viet: "môn Khoa học", emoji: "🔬", phonics: "[ˈsaɪəns]" },
+              { word: "head", viet: "cái đầu", emoji: "👱", phonics: "[hed]" },
+              { word: "wash my hands", viet: "rửa tay", emoji: "🚰", phonics: "[wɑːʃ maɪ hændz]" }
+            ],
+            sentences: [
+              { eng: "I wake up at six o'clock.", vi: "Tớ thức dậy lúc 6 giờ." },
+              { eng: "This is my head. These are my arms.", vi: "Đây là đầu của tớ. Đây là hai cánh tay của tớ." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "p4", title: "PHONICS 4: bl, cl, fl, gl, pl, sl", icon: "fa-language", color: "from-orange-500 to-pink-500",
+        lessons: [
+          {
+            id: "p4_l1", name: "Consonant Blends",
+            vocab: [
+              { word: "blue", viet: "màu xanh dương", emoji: "🟦", phonics: "[bluː]" },
+              { word: "clock", viet: "đồng hồ", emoji: "🕒", phonics: "[klɑːk]" },
+              { word: "flower", viet: "bông hoa", emoji: "🌸", phonics: "[ˈflaʊər]" },
+              { word: "sleep", viet: "ngủ", emoji: "😴", phonics: "[sliːp]" }
+            ],
+            sentences: [
+              { eng: "The blue clock is on the table.", vi: "Chiếc đồng hồ màu xanh dương ở trên bàn." }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const CHECK_UP_1_MIND_MAP = {
+      title: "Mind Map - CHECK UP 1", description: "Unit 1 & Unit 2 Words", rootIcon: "🧠",
+      branches: [
+        { id: "u1", title: "HOW WE FEEL", color: "border-emerald-500 text-emerald-700 bg-emerald-50", accentColor: "emerald", icon: "😊", lessons: DATA[1].lessons },
+        { id: "u2", title: "IN TOWN", color: "border-orange-500 text-orange-700 bg-orange-50", accentColor: "orange", icon: "🏙️", lessons: DATA[2].lessons }
+      ]
+    };
+    
+    const CHECK_UP_2_MIND_MAP = {
+      title: "Mind Map - CHECK UP 2", description: "Unit 3 & Unit 4 Words", rootIcon: "🧠",
+      branches: [
+        { id: "u3", title: "THINGS TO EAT", color: "border-pink-500 text-pink-700 bg-pink-50", accentColor: "pink", icon: "🍲", lessons: DATA[5].lessons },
+        { id: "u4", title: "THINGS TO WEAR", color: "border-emerald-500 text-emerald-700 bg-emerald-50", accentColor: "emerald", icon: "👕", lessons: DATA[6].lessons }
+      ]
+    };
+
+    const CHECK_UP_3_MIND_MAP = {
+      title: "Mind Map - CHECK UP 3", description: "Unit 5 & Unit 6 Words", rootIcon: "🧠",
+      branches: [
+        { id: "u5", title: "THINGS TO DO", color: "border-blue-500 text-blue-700 bg-blue-50", accentColor: "blue", icon: "🏃", lessons: DATA[9].lessons },
+        { id: "u6", title: "MY HOUSE", color: "border-sky-500 text-sky-700 bg-sky-50", accentColor: "sky", icon: "🏡", lessons: DATA[10].lessons }
+      ]
+    };
+
+    const CHECK_UP_4_MIND_MAP = {
+      title: "Mind Map - CHECK UP 4", description: "Unit 7 & Unit 8 Words", rootIcon: "🧠",
+      branches: [
+        { id: "u7", title: "MY DAY", color: "border-amber-500 text-amber-700 bg-amber-50", accentColor: "amber", icon: "☀️", lessons: DATA[13].lessons },
+        { id: "u8", title: "MY BODY", color: "border-purple-500 text-purple-700 bg-purple-50", accentColor: "purple", icon: "💪", lessons: DATA[14].lessons }
+      ]
+    };
+
+    const playSynthesizerSound = (type) => {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === 'correct') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+          osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1);
+          osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.2);
+          gain.gain.setValueAtTime(0.15, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.45);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.5);
+        } else if (type === 'incorrect') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(150, ctx.currentTime);
+          osc.frequency.linearRampToValueAtTime(100, ctx.currentTime + 0.25);
+          gain.gain.setValueAtTime(0.12, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.35);
+        } else if (type === 'click') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(400, ctx.currentTime);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.1);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.12);
+        } else if (type === 'success') {
+          osc.type = 'triangle';
+          const notes = [261.63, 329.63, 392.00, 523.25];
+          notes.forEach((freq, idx) => {
+            const tempOsc = ctx.createOscillator();
+            const tempGain = ctx.createGain();
+            tempOsc.type = 'triangle';
+            tempOsc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.1);
+            tempGain.gain.setValueAtTime(0.12, ctx.currentTime + idx * 0.1);
+            tempGain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + idx * 0.1 + 0.35);
+            tempOsc.connect(tempGain);
+            tempGain.connect(ctx.destination);
+            tempOsc.start(ctx.currentTime + idx * 0.1);
+            tempOsc.stop(ctx.currentTime + idx * 0.1 + 0.4);
+          });
+        }
+      } catch (err) { }
+    };
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+      };
+    }
+
+    const speakText = (text, rate = 0.8) => {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        
+        utterance.volume = 1.0;
+        utterance.pitch = 1.1; 
+        utterance.rate = rate; 
+        utterance.lang = "en-GB"; 
+        
+        const voices = window.speechSynthesis.getVoices();
+        
+        let selectedVoice = voices.find(v => v.name === 'Google UK English Female') ||
+                            voices.find(v => v.name === 'Google UK English Male') ||
+                            voices.find(v => v.lang === 'en-GB' && v.name.includes('Female')) ||
+                            voices.find(v => v.lang === 'en-GB' || v.name.includes('UK') || v.name.includes('Great Britain'));
+                            
+        if (!selectedVoice) {
+          selectedVoice = voices.find(v => v.name === 'Google US English') || voices.find(v => v.lang.startsWith('en'));
+        }
+
+        if (selectedVoice) {
+          utterance.voice = selectedVoice;
+        }
+
+        window.speechSynthesis.speak(utterance);
+      }
+    };
+
+    const normalizeString = (str) => {
+      if (!str) return "";
+      return str.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?]/g, "").replace(/\s+/g, " ").trim();
+    };
+
+    const renderVisual = (visual, sizeClass = "text-6xl") => {
+      if (!visual) return <span className={sizeClass}>✨</span>;
+      if (typeof visual === 'string' && visual.startsWith("<svg")) {
+        return <div className="w-16 h-16 flex items-center justify-center" dangerouslySetInnerHTML={{ __html: visual }} />;
+      }
+      return <span className={sizeClass}>{visual}</span>;
+    };
+
+    const callGeminiAPI = async (contents, systemInstruction, isJson = false) => {
+      const payload = { contents };
+      if (systemInstruction) payload.systemInstruction = { parts: [{ text: systemInstruction }] };
+      if (isJson) payload.generationConfig = { responseMimeType: "application/json" };
+
+      const delays = [1000, 2000, 4000, 8000, 16000];
+      for (let attempt = 0; attempt < 5; attempt++) {
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error("API call failed");
+          const data = await res.json();
+          let text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (isJson) {
+            text = text.replace(/```json/g, '').replace(/```/g, '').trim();
+            return JSON.parse(text);
+          }
+          return text;
+        } catch (err) {
+          if (attempt === 4) throw err;
+          await new Promise(r => setTimeout(r, delays[attempt]));
+        }
+      }
+    };
+
+    const generateLocalQuiz = (lesson) => {
+      const questions = [];
+      const vocabs = lesson.vocab;
+      const sentences = lesson.sentences;
+
+      for (let i = 0; i < 7; i++) {
+        const v = vocabs[i % vocabs.length];
+        const choices = [v.viet];
+        while (choices.length < 4) {
+          const rand = vocabs[Math.floor(Math.random() * vocabs.length)].viet;
+          if (!choices.includes(rand)) choices.push(rand);
+        }
+        questions.push({
+          id: `mc_${i}`, type: "multiple_choice", level: "nhan_biet",
+          question: `What does "${v.word.toUpperCase()}" mean in Vietnamese? (Nghĩa tiếng Việt là gì?)`,
+          options: choices.sort(() => Math.random() - 0.5), answer: v.viet,
+          explanation: `Trong tiếng Anh, "${v.word}" nghĩa là "${v.viet}".`
+        });
+      }
+
+      for (let i = 0; i < 4; i++) {
+        const v = vocabs[i % vocabs.length];
+        const word = v.word;
+        let blankWord = word;
+        let answerLetter = '';
+        if (word.length > 3) {
+          const idx = Math.floor(1 + Math.random() * (word.length - 2));
+          answerLetter = word[idx];
+          if (answerLetter !== ' ') blankWord = word.substring(0, idx) + '_' + word.substring(idx + 1);
+          else { blankWord = word.substring(0, 1) + '_' + word.substring(2); answerLetter = word[1]; }
+        } else { blankWord = word[0] + '_'; answerLetter = word[1]; }
+        questions.push({
+          id: `fb_${i}`, type: "fill_blank", level: "thong_hieu",
+          question: `Fill in the missing letter: "${blankWord}" (${v.viet})`,
+          answer: answerLetter, explanation: `Từ hoàn chỉnh là "${word}".`
+        });
+      }
+
+      for (let i = 0; i < 4; i++) {
+        const s = sentences[i % sentences.length];
+        const words = s.eng.split(' ');
+        questions.push({
+          id: `arr_${i}`, type: "arrange", level: "van_dung",
+          question: `Arrange the words into a correct sentence: "${s.vi}"`,
+          options: [...words].sort(() => Math.random() - 0.5), answer: s.eng,
+          explanation: `Cấu trúc đúng là: "${s.eng}"`
+        });
+      }
+
+      const passage = `Hello! My name is Bella. Let's practice: ${sentences.map(s => s.eng).join(". ")}. It's so much fun!`;
+      questions.push({
+        id: "read_1", type: "reading", level: "thong_hieu", readingPassage: passage,
+        question: `How does Bella feel about learning? (Bella cảm thấy thế nào?)`,
+        options: ["Boring", "Fun", "Sad", "Tired"], answer: "Fun",
+        explanation: `Đoạn văn viết: "It's so much fun!".`
+      });
+
+      return questions.slice(0, 20);
+    };
+
+    function ProgressBar({ current, total, label = "Tiến độ" }) {
+      const percentage = total > 0 ? Math.round((current / total) * 100) : 0;
+      return (
+        <div className="w-full mb-6 animate-fadeIn">
+          <div className="flex justify-between items-end mb-2">
+            <span className="text-sm font-black text-slate-500 uppercase tracking-wider">{label}</span>
+            <span className="text-sm font-black text-emerald-600 bg-emerald-100 border-2 border-emerald-200 px-3 py-1 rounded-full shadow-sm">{current} / {total}</span>
+          </div>
+          <div className="w-full bg-slate-100 rounded-full h-4 shadow-inner overflow-hidden border-2 border-slate-200">
+            <div 
+              className="bg-gradient-to-r from-emerald-400 to-green-500 h-full rounded-full transition-all duration-500 ease-out flex items-center justify-end pr-2 relative overflow-hidden"
+              style={{ width: `${percentage}%` }}
+            >
+              <div className="absolute top-0 left-0 w-full h-full bg-white/20 animate-[pulse_2s_ease-in-out_infinite]"></div>
+              {percentage > 5 && <span className="text-[10px] text-white font-black relative z-10">{percentage}%</span>}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function MindMapExplorer({ mapData, defaultBranchId, speakText, startMicrophoneRecording, stopMicrophoneRecording, deleteRecording, isRecording, activeRecordingKey, recordings }) {
+      const [activeBranch, setActiveBranch] = useState(mapData.branches.find(b => b.id === defaultBranchId) || mapData.branches[0]);
+
+      useEffect(() => {
+        setActiveBranch(mapData.branches.find(b => b.id === defaultBranchId) || mapData.branches[0]);
+      }, [mapData, defaultBranchId]);
+
+      return (
+        <div className="bg-white p-6 md:p-8 rounded-[2rem] border-4 border-emerald-100 shadow-lg mindmap-bg animate-fadeIn">
+          <div className="flex flex-col items-center mb-10">
+            <div className="w-24 h-24 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-5xl shadow-md mb-4">{mapData.rootIcon}</div>
+            <h3 className="text-3xl heading-font text-emerald-900 text-center">{mapData.title}</h3>
+            <p className="text-orange-600 font-bold text-lg mt-2">{mapData.description}</p>
+          </div>
+          
+          <div className="flex flex-wrap justify-center gap-4 mb-10">
+            {mapData.branches.map(branch => (
+              <button 
+                key={branch.id} 
+                onClick={() => { playSynthesizerSound('click'); setActiveBranch(branch); }}
+                className={`bubble-btn px-6 py-4 rounded-[1.5rem] font-black border-4 transition-all flex items-center gap-3 text-lg ${activeBranch.id === branch.id ? branch.color + ' border-current scale-105 shadow-lg' : 'bg-white border-slate-200 text-slate-500 hover:bg-orange-50 hover:border-orange-200 hover:text-orange-600'}`}
+              >
+                <span className="text-2xl">{branch.icon}</span> {branch.title}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {activeBranch.lessons.map(lesson => (
+              <div key={lesson.id} className="bg-white p-6 rounded-3xl border-4 border-emerald-50 shadow-md relative overflow-hidden hover:border-emerald-300 transition-colors">
+                <div className={`absolute top-0 left-0 w-3 h-full bg-gradient-to-b ${activeBranch.color.split(' ')[0].replace('border-', 'from-').replace('-500', '-400')} to-white`}></div>
+                <h4 className="text-xl heading-font text-emerald-900 mb-5 ml-4">{lesson.name}</h4>
+                <div className="flex flex-wrap gap-4 ml-4">
+                  {lesson.vocab.map((v, idx) => (
+                    <div key={idx} className="bg-orange-50/50 border-2 border-orange-100 p-4 rounded-3xl flex flex-col items-center min-w-[100px] shadow-sm hover:shadow-lg transition-all cursor-pointer group hover:-translate-y-1 hover:bg-orange-100" onClick={() => speakText(v.word)}>
+                      <span className="text-4xl mb-3 group-hover:scale-125 transition-transform duration-300">{renderVisual(v.emoji, "text-4xl")}</span>
+                      <span className="font-bold text-base capitalize text-emerald-800 text-center leading-tight">{v.word}</span>
+                      <span className="text-sm font-semibold text-orange-600 mt-1.5 text-center leading-tight">{v.viet}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    function StickerSandboxBoard({ stars, setStars, unlocked, setUnlocked, placed, setPlaced, bg, setBg, onBack }) {
+      const AVAILABLE_STICKERS = [
+        { id: 's1', emoji: '🐰', price: 0 },
+        { id: 's2', emoji: '🍕', price: 0 },
+        { id: 's3', emoji: '⭐️', price: 0 },
+        { id: 's4', emoji: '🐱', price: 5 },
+        { id: 's5', emoji: '🐶', price: 5 },
+        { id: 's6', emoji: '🦄', price: 10 },
+        { id: 's7', emoji: '🚗', price: 10 },
+        { id: 's8', emoji: '🚀', price: 15 },
+        { id: 's9', emoji: '👑', price: 20 },
+        { id: 's10', emoji: '🦕', price: 25 },
+        { id: 's11', emoji: '🌈', price: 25 },
+        { id: 's12', emoji: '🍎', price: 5 }
+      ];
+
+      const BG_OPTIONS = [
+        "bg-gradient-to-b from-green-100 to-emerald-200",
+        "bg-gradient-to-b from-orange-100 to-amber-200",
+        "bg-gradient-to-b from-pink-100 to-rose-200",
+        "bg-gradient-to-b from-sky-100 to-blue-200",
+        "bg-gradient-to-br from-yellow-50 to-orange-100"
+      ];
+
+      const [selectedSticker, setSelectedSticker] = useState(null);
+
+      const handleBuy = (sticker) => {
+        playSynthesizerSound('click');
+        if (stars >= sticker.price) {
+          setStars(prev => prev - sticker.price);
+          setUnlocked(prev => [...prev, sticker.emoji]);
+          playSynthesizerSound('success');
+        } else {
+          alert("Not enough stars! / Bạn không đủ sao để mua nhãn dán này. Hãy học để kiếm thêm sao nhé!");
+          playSynthesizerSound('incorrect');
+        }
+      };
+
+      const handleBoardClick = (e) => {
+        if (!selectedSticker) return;
+        const rect = e.currentTarget.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        
+        setPlaced([...placed, { id: Date.now(), emoji: selectedSticker, x: x - 40, y: y - 40, size: 80 }]);
+        setSelectedSticker(null);
+        playSynthesizerSound('click');
+      };
+
+      const removeSticker = (e, id) => {
+        e.stopPropagation();
+        playSynthesizerSound('click');
+        setPlaced(placed.filter(s => s.id !== id));
+      };
+
+      return (
+        <div className="bg-white p-6 md:p-8 rounded-[2.5rem] border-4 border-pink-100 shadow-xl animate-fadeIn">
+          <div className="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+            <div className="flex items-center gap-4">
+              <div className="w-16 h-16 bg-pink-100 text-pink-500 rounded-full flex items-center justify-center text-3xl shadow-inner border-4 border-pink-200"><i className="fa-solid fa-wand-magic-sparkles"></i></div>
+              <div>
+                <h3 className="text-3xl heading-font text-pink-600 leading-tight">Sticker Board</h3>
+                <p className="text-sm font-bold text-orange-500">Góc Nhãn Dán Sáng Tạo</p>
+              </div>
+            </div>
+            <div className="flex gap-4 items-center">
+              <div className="flex items-center gap-2 bg-orange-100 border-4 border-orange-300 text-orange-700 px-5 py-2.5 rounded-full font-black shadow-md text-lg">
+                <i className="fa-solid fa-star text-orange-500 animate-bounce"></i><span>{stars} Stars</span>
+              </div>
+              <button onClick={() => { playSynthesizerSound('click'); onBack(); }} className="bubble-btn bg-emerald-100 hover:bg-emerald-200 text-emerald-700 font-extrabold px-6 py-3 rounded-2xl flex items-center gap-2 text-lg"><i className="fa-solid fa-xmark"></i> Close</button>
+            </div>
+          </div>
+
+          <div className="flex flex-col lg:flex-row gap-8">
+            <div className="w-full lg:w-1/3 flex flex-col gap-6">
+              <div className="bg-orange-50 p-6 rounded-[2rem] border-4 border-orange-200 shadow-sm">
+                <h4 className="font-black text-orange-700 mb-5 flex items-center gap-2 text-xl heading-font"><i className="fa-solid fa-store text-orange-500"></i> Sticker Shop</h4>
+                <div className="grid grid-cols-4 lg:grid-cols-3 gap-4">
+                  {AVAILABLE_STICKERS.map(s => {
+                    const isUnlocked = unlocked.includes(s.emoji);
+                    return (
+                      <button 
+                        key={s.id} 
+                        onClick={() => isUnlocked ? setSelectedSticker(s.emoji) : handleBuy(s)}
+                        className={`p-3 rounded-2xl border-4 flex flex-col items-center justify-center aspect-square transition-all ${isUnlocked ? (selectedSticker === s.emoji ? 'bg-pink-100 border-pink-500 shadow-inner scale-90' : 'bg-white border-orange-100 hover:border-pink-300 hover:-translate-y-1.5 shadow-sm') : 'bg-slate-100 border-slate-200 opacity-60 grayscale hover:grayscale-0 relative overflow-hidden'}`}
+                      >
+                        <span className="text-4xl">{s.emoji}</span>
+                        {!isUnlocked && <span className="absolute bottom-1 bg-white/95 px-2.5 py-0.5 rounded-full border-2 border-orange-200 text-[11px] font-black text-orange-600 flex items-center gap-1 shadow-sm"><i className="fa-solid fa-star"></i>{s.price}</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+                {selectedSticker && <p className="text-base font-bold text-pink-600 mt-5 text-center bg-pink-100 p-3 rounded-xl animate-pulse">🌟 Tap on the board to place! <br/><span className="text-sm">(Chạm vào bảng để dán!)</span></p>}
+              </div>
+              
+              <div className="bg-emerald-50 p-6 rounded-[2rem] border-4 border-emerald-200 shadow-sm">
+                <h4 className="font-black text-emerald-700 mb-5 flex items-center gap-2 text-xl heading-font"><i className="fa-solid fa-palette text-emerald-500"></i> Backgrounds</h4>
+                <div className="flex flex-wrap gap-4">
+                  {BG_OPTIONS.map((bgOpt, i) => (
+                    <button key={i} onClick={() => { playSynthesizerSound('click'); setBg(bgOpt); }} className={`w-14 h-14 rounded-2xl border-4 transition-all shadow-md ${bgOpt} ${bg === bgOpt ? 'border-pink-500 scale-110 shadow-lg' : 'border-white hover:scale-105 hover:border-emerald-300'}`}></button>
+                  ))}
+                </div>
+              </div>
+              
+              <button onClick={() => { playSynthesizerSound('click'); setPlaced([]); }} className="bubble-btn bg-rose-100 text-rose-600 hover:bg-rose-200 border-4 border-rose-200 font-extrabold py-4 rounded-[1.5rem] flex items-center justify-center gap-2 transition-colors text-lg"><i className="fa-solid fa-trash-can"></i> Clear Board</button>
+            </div>
+
+            <div 
+              className={`w-full lg:w-2/3 h-[500px] lg:h-[700px] rounded-[2.5rem] border-8 border-white shadow-xl relative overflow-hidden cursor-crosshair transition-colors duration-500 ${bg}`}
+              onClick={handleBoardClick}
+            >
+              {placed.map(p => (
+                <div 
+                  key={p.id} 
+                  className="absolute hover:scale-110 transition-transform group" 
+                  style={{ left: p.x, top: p.y, fontSize: p.size, userSelect: 'none' }}
+                >
+                  {p.emoji}
+                  <button onClick={(e) => removeSticker(e, p.id)} className="absolute -top-3 -right-3 bg-rose-500 text-white w-8 h-8 rounded-full text-sm hidden group-hover:flex items-center justify-center shadow-lg hover:bg-rose-600 border-2 border-white transition-colors z-10"><i className="fa-solid fa-xmark"></i></button>
+                </div>
+              ))}
+              {placed.length === 0 && (
+                <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-50">
+                  <p className="text-2xl heading-font text-emerald-800 text-center leading-relaxed"><i className="fa-solid fa-images text-6xl mb-4 block text-emerald-600/50"></i>The board is empty.<br/><span className="text-lg font-bold font-sans">Hãy mua nhãn dán và dán lên đây nhé!</span></p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function ReadingPractice({ lesson, onBack, stars, setStars }) {
+      const [mediaRecorder, setLocalRecorder] = useState(null);
+      const [isRecording, setIsRecording] = useState(false);
+      const [audioURL, setAudioURL] = useState(null);
+      const [hasEarnedStar, setHasEarnedStar] = useState(false);
+
+      const generatedPassage = `Hello everyone! Let's practice what we learned today. The vocabulary words are: ${lesson.vocab.map(v => v.word).join(", ")}. Now, let's read the sentences: ${lesson.sentences.map(s => s.eng).join(" ")} Great job! Keep practicing English every day.`;
+
+      const startRecording = async () => {
+        playSynthesizerSound('click');
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const recorder = new MediaRecorder(stream);
+          const chunks = [];
+          recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+          recorder.onstop = () => {
+            const blob = new Blob(chunks, { type: 'audio/webm' });
+            setAudioURL(URL.createObjectURL(blob));
+            setIsRecording(false);
+            stream.getTracks().forEach(track => track.stop());
+            playSynthesizerSound('success');
+            if (!hasEarnedStar) { setStars(prev => prev + 5); setHasEarnedStar(true); }
+          };
+          recorder.start(); setLocalRecorder(recorder); setIsRecording(true); setAudioURL(null);
+        } catch (err) {
+          alert("Cannot access Microphone! / Vui lòng cho phép quyền sử dụng Microphone để luyện đọc nhé!");
+        }
+      };
+      const stopRecording = () => { if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop(); };
+
+      return (
+        <div className="bg-white p-8 rounded-[2.5rem] border-4 border-sky-100 shadow-lg animate-fadeIn w-full">
+          <div className="flex items-center justify-between mb-8">
+            <h3 className="text-3xl heading-font text-sky-800"><i className="fa-solid fa-book-open-reader text-sky-500 mr-2"></i> Reading Practice</h3>
+            <button onClick={onBack} className="bubble-btn bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold px-6 py-3 rounded-2xl text-base"><i className="fa-solid fa-xmark"></i> Exit</button>
+          </div>
+          <div className="flex flex-col items-center">
+            <div className="w-full bg-gradient-to-br from-sky-50 to-blue-50 border-4 border-sky-200 p-8 md:p-10 rounded-[2rem] mb-10 relative shadow-sm">
+              <span className="absolute top-6 right-6 text-6xl opacity-20 text-sky-500"><i className="fa-solid fa-quote-right"></i></span>
+              <p className="text-xl md:text-2xl font-bold text-sky-950 leading-loose text-justify relative z-10">{generatedPassage}</p>
+            </div>
+            <div className="flex flex-wrap gap-5 justify-center w-full">
+              <button onClick={() => { playSynthesizerSound('click'); speakText(generatedPassage, 0.75); }} className="bubble-btn bg-sky-500 hover:bg-sky-600 border-b-4 border-sky-700 text-white font-black px-8 py-4 rounded-2xl shadow-sm flex items-center gap-3 text-lg">
+                <i className="fa-solid fa-volume-high text-2xl"></i> Listen (Nghe Mẫu)
+              </button>
+              {!isRecording ? (
+                <button onClick={startRecording} className="bubble-btn bg-rose-500 hover:bg-rose-600 border-b-4 border-rose-700 text-white font-black px-8 py-4 rounded-2xl shadow-sm flex items-center gap-3 text-lg">
+                  <i className="fa-solid fa-microphone text-2xl"></i> Record (Ghi Âm)
+                </button>
+              ) : (
+                <button onClick={stopRecording} className="bubble-btn bg-slate-800 text-white font-black px-8 py-4 rounded-2xl shadow-sm flex items-center gap-3 text-lg animate-pulse border-4 border-rose-500">
+                  <i className="fa-solid fa-stop text-2xl text-rose-500"></i> Stop (Dừng Lại)
+                </button>
+              )}
+            </div>
+            {audioURL && (
+              <div className="mt-10 w-full max-w-lg bg-orange-50 p-6 rounded-[2rem] border-4 border-orange-200 text-center animate-fadeIn shadow-inner">
+                <h4 className="text-lg font-black text-orange-700 mb-4"><i className="fa-solid fa-headphones"></i> Your Voice (Giọng của bé):</h4>
+                <audio src={audioURL} controls className="w-full rounded-xl outline-none" />
+                {hasEarnedStar && <p className="text-base font-bold text-emerald-600 mt-4 animate-bounce"><i className="fa-solid fa-star text-orange-500 text-xl"></i> +5 Stars earned! (Đã nhận +5 Sao!)</p>}
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    function MemoryGame({ lesson, onBack, stars, setStars }) {
+      const [cards, setCards] = useState([]);
+      const [flippedIndexes, setFlippedIndexes] = useState([]);
+      const [matchedPairs, setMatchedPairs] = useState(0);
+      const [isProcessing, setIsProcessing] = useState(false);
+      const [finished, setFinished] = useState(false);
+      const [starsEarned, setStarsEarned] = useState(0);
+
+      useEffect(() => { initGame(); }, [lesson]);
+
+      const initGame = () => {
+        const selectedVocab = [...lesson.vocab].sort(() => Math.random() - 0.5).slice(0, 6);
+        let deck = [];
+        selectedVocab.forEach((v, idx) => {
+          deck.push({ id: `emoji-${idx}`, pairId: idx, type: 'emoji', content: v.emoji });
+          deck.push({ id: `word-${idx}`, pairId: idx, type: 'word', content: v.word });
+        });
+        deck = deck.sort(() => Math.random() - 0.5).map((c, i) => ({ ...c, index: i, isFlipped: false, isMatched: false }));
+        setCards(deck); setFlippedIndexes([]); setMatchedPairs(0); setFinished(false); setStarsEarned(0); setIsProcessing(false);
+      };
+
+      const handleCardClick = (index) => {
+        if (isProcessing || cards[index].isFlipped || cards[index].isMatched) return;
+        playSynthesizerSound('click');
+        const newFlipped = [...flippedIndexes, index];
+        const newCards = [...cards];
+        newCards[index].isFlipped = true;
+        setCards(newCards); setFlippedIndexes(newFlipped);
+
+        if (newFlipped.length === 2) {
+          setIsProcessing(true);
+          const [idx1, idx2] = newFlipped;
+          if (newCards[idx1].pairId === newCards[idx2].pairId) {
+            setTimeout(() => {
+              playSynthesizerSound('correct');
+              newCards[idx1].isMatched = true; newCards[idx2].isMatched = true;
+              setCards(newCards); setFlippedIndexes([]); setIsProcessing(false);
+              const newMatchedCount = matchedPairs + 1;
+              setMatchedPairs(newMatchedCount);
+              if (newMatchedCount === cards.length / 2) {
+                setFinished(true); const earn = (cards.length / 2) * 2;
+                setStars(prev => prev + earn); setStarsEarned(earn); playSynthesizerSound('success');
+              }
+            }, 600);
+          } else {
+            setTimeout(() => {
+              playSynthesizerSound('incorrect');
+              newCards[idx1].isFlipped = false; newCards[idx2].isFlipped = false;
+              setCards(newCards); setFlippedIndexes([]); setIsProcessing(false);
+            }, 1200);
+          }
+        }
+      };
+
+      return (
+        <div className="bg-white p-8 rounded-[2.5rem] border-4 border-rose-100 shadow-lg animate-fadeIn w-full">
+          <div className="flex items-center justify-between mb-8">
+            <h3 className="text-3xl heading-font text-rose-800"><i className="fa-solid fa-clone text-rose-500 mr-2"></i> Memory Game</h3>
+            <button onClick={onBack} className="bubble-btn bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold px-6 py-3 rounded-2xl text-base"><i className="fa-solid fa-xmark"></i> Exit</button>
+          </div>
+          {!finished ? (
+            <div className="w-full">
+              <ProgressBar current={matchedPairs} total={cards.length > 0 ? cards.length / 2 : 1} label="Số cặp thẻ đã lật đúng" />
+              <p className="text-lg font-bold text-orange-500 mb-8 mt-4 text-center bg-orange-50 py-3 rounded-2xl border-2 border-orange-100 max-w-2xl mx-auto">Find the matching word and picture! (Tìm và lật 2 thẻ hình-chữ tương ứng!)</p>
+              <div className="grid grid-cols-3 sm:grid-cols-4 gap-4 md:gap-5 max-w-4xl mx-auto perspective-1000">
+                {cards.map((card) => (
+                  <div key={card.index} onClick={() => handleCardClick(card.index)} className="relative h-28 sm:h-36 w-full rounded-[1.5rem] cursor-pointer flip-card group">
+                    <div className={`flip-card-inner ${card.isFlipped || card.isMatched ? 'flip-card-flipped' : 'group-hover:-translate-y-2 group-hover:shadow-lg rounded-[1.5rem] transition-all'}`}>
+                      <div className="flip-card-front bg-gradient-to-br from-rose-100 to-pink-200 border-4 border-rose-300 flex items-center justify-center shadow-sm">
+                        <i className="fa-solid fa-question text-5xl text-rose-400 opacity-60"></i>
+                      </div>
+                      <div className={`flip-card-back flex items-center justify-center p-3 text-center border-4 ${card.isMatched ? 'bg-emerald-50 border-emerald-400 opacity-70' : 'bg-white border-pink-400 shadow-inner'}`}>
+                        {card.type === 'emoji' ? <div className="text-5xl md:text-6xl">{renderVisual(card.content, "text-5xl")}</div> : <span className="text-base sm:text-xl font-black text-emerald-900 capitalize leading-tight">{card.content}</span>}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="text-center py-12 animate-fadeIn bg-rose-50 rounded-[2rem] border-4 border-rose-200">
+              <span className="text-7xl animate-bounce inline-block">🎴</span>
+              <h4 className="text-4xl heading-font text-rose-600 mt-6">Super Memory!</h4>
+              <p className="text-emerald-700 font-bold mt-3 text-xl">You found all the matches! (Bé đã tìm được toàn bộ thẻ!)</p>
+              <div className="inline-flex items-center gap-3 bg-orange-100 text-orange-700 border-4 border-orange-300 px-6 py-3 rounded-full font-black mt-6 text-xl shadow-sm">
+                <i className="fa-solid fa-star text-orange-500 text-2xl"></i><span>+{starsEarned} Stars!</span>
+              </div>
+              <div className="mt-10 flex gap-4 justify-center">
+                <button onClick={() => { playSynthesizerSound('click'); initGame(); }} className="bubble-btn bg-emerald-500 hover:bg-emerald-600 border-b-4 border-emerald-700 text-white font-black px-8 py-4 rounded-[1.5rem] text-xl shadow-md">Play Again / Chơi Lại</button>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function ListeningGame({ lesson, onBack, stars, setStars }) {
+      const [vocabList, setVocabList] = useState([]);
+      const [currentIndex, setCurrentIndex] = useState(0);
+      const [options, setOptions] = useState([]);
+      const [hasAnswered, setHasAnswered] = useState(false);
+      const [isCorrect, setIsCorrect] = useState(false);
+      const [finished, setFinished] = useState(false);
+      const [score, setScore] = useState(0);
+
+      useEffect(() => { initGame(); }, [lesson]);
+
+      const initGame = () => {
+        const shuffled = [...lesson.vocab].sort(() => Math.random() - 0.5);
+        setVocabList(shuffled); setCurrentIndex(0); setFinished(false); setScore(0); generateOptions(shuffled, 0);
+      };
+
+      const generateOptions = (list, targetIndex) => {
+        const target = list[targetIndex];
+        let choices = [target];
+        const others = lesson.vocab.filter(v => v.word !== target.word).sort(() => Math.random() - 0.5);
+        choices = [...choices, ...others.slice(0, 3)].sort(() => Math.random() - 0.5);
+        setOptions(choices); setHasAnswered(false); setIsCorrect(false);
+      };
+
+      const playCurrentAudio = () => { playSynthesizerSound('click'); speakText(vocabList[currentIndex].word); };
+
+      const handleOptionSelect = (option) => {
+        if (hasAnswered) return;
+        const correct = option.word === vocabList[currentIndex].word;
+        setIsCorrect(correct); setHasAnswered(true);
+        if (correct) { playSynthesizerSound('correct'); setScore(prev => prev + 1); setStars(prev => prev + 1); } 
+        else { playSynthesizerSound('incorrect'); }
+      };
+
+      const handleNext = () => {
+        playSynthesizerSound('click');
+        if (currentIndex + 1 < vocabList.length) { setCurrentIndex(prev => prev + 1); generateOptions(vocabList, currentIndex + 1); } 
+        else { setFinished(true); playSynthesizerSound('success'); }
+      };
+
+      if (vocabList.length === 0) return null;
+
+      return (
+        <div className="bg-white p-8 rounded-[2.5rem] border-4 border-teal-100 shadow-lg animate-fadeIn w-full">
+          <div className="flex items-center justify-between mb-8">
+            <h3 className="text-3xl heading-font text-teal-800"><i className="fa-solid fa-headphones text-teal-500 mr-2"></i> Listening Game</h3>
+            <button onClick={onBack} className="bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold px-6 py-3 rounded-2xl text-base"><i className="fa-solid fa-xmark"></i> Exit</button>
+          </div>
+          {!finished ? (
+            <div className="flex flex-col items-center bg-teal-50/30 p-8 rounded-[2rem] border-2 border-teal-50 w-full">
+              <div className="w-full mb-4">
+                <ProgressBar current={currentIndex + (hasAnswered ? 1 : 0)} total={vocabList.length} label="Tiến độ bài nghe" />
+              </div>
+              <button onClick={playCurrentAudio} className="w-32 h-32 bg-gradient-to-br from-teal-400 to-emerald-500 text-white rounded-full flex items-center justify-center text-5xl shadow-[0_10px_25px_-5px_rgba(20,184,166,0.5)] hover:scale-110 transition-transform animate-pulse mb-10 border-4 border-white"><i className="fa-solid fa-volume-high"></i></button>
+              
+              <div className="grid grid-cols-2 gap-5 w-full max-w-2xl">
+                {options.map((opt, idx) => {
+                  let btnClass = "bg-white border-slate-200 hover:border-teal-400 text-slate-700 shadow-sm";
+                  if (hasAnswered) {
+                    if (opt.word === vocabList[currentIndex].word) btnClass = "bg-emerald-100 border-emerald-500 text-emerald-800 scale-105 shadow-md";
+                    else if (!isCorrect && opt.word !== vocabList[currentIndex].word) btnClass = "bg-rose-50 border-rose-300 text-rose-500 opacity-60";
+                    else btnClass = "bg-white border-slate-200 opacity-60";
+                  }
+                  return (
+                    <button key={idx} disabled={hasAnswered} onClick={() => handleOptionSelect(opt)} className={`bubble-btn p-6 rounded-[1.5rem] border-4 font-black flex flex-col items-center gap-3 transition-all ${btnClass}`}>
+                      <div className="text-6xl">{renderVisual(opt.emoji, "text-6xl")}</div>
+                      <span className="capitalize text-lg mt-2">{opt.word}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              
+              {hasAnswered && (
+                <div className="mt-10 animate-fadeIn w-full flex justify-center">
+                  <button onClick={handleNext} className="bubble-btn bg-teal-500 hover:bg-teal-600 border-b-4 border-teal-700 text-white font-black px-10 py-4 rounded-full flex items-center gap-3 text-xl shadow-md">Next <i className="fa-solid fa-arrow-right"></i></button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="text-center py-12 animate-fadeIn bg-teal-50 rounded-[2rem] border-4 border-teal-200">
+              <span className="text-7xl animate-bounce inline-block">🎧</span>
+              <h4 className="text-4xl heading-font text-teal-600 mt-6">Great Ears!</h4>
+              <p className="text-emerald-700 font-bold mt-3 text-xl">You got {score} out of {vocabList.length} correct. <br/><span className="text-orange-500">(Đúng {score}/{vocabList.length} câu. Bạn đã nhận thêm +{score} Sao!)</span></p>
+              <div className="mt-10 flex gap-4 justify-center">
+                <button onClick={() => { playSynthesizerSound('click'); initGame(); }} className="bubble-btn bg-emerald-500 hover:bg-emerald-600 border-b-4 border-emerald-700 text-white font-black px-8 py-4 rounded-[1.5rem] text-xl shadow-md">Play Again / Chơi Lại</button>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function QuizPractice({ lesson, onBack, stars, setStars }) {
+      const [questions, setQuestions] = useState([]);
+      const [currentIndex, setCurrentIndex] = useState(0);
+      const [selectedOption, setSelectedOption] = useState("");
+      const [textInput, setTextInput] = useState("");
+      const [scrambledSelection, setScrambledSelection] = useState([]);
+      const [isAnswered, setIsAnswered] = useState(false);
+      const [isCorrect, setIsCorrect] = useState(false);
+      const [score, setScore] = useState(0);
+      const [loading, setLoading] = useState(true);
+      const [showCompleted, setShowCompleted] = useState(false);
+
+      useEffect(() => { fetchOrGenerateQuiz(); }, [lesson]);
+
+      const fetchOrGenerateQuiz = async () => {
+        setLoading(true);
+        try {
+          const vocabStr = lesson.vocab.map(v => `${v.word} (${v.viet})`).join(', ');
+          const sentenceStr = lesson.sentences.map(s => `${s.eng} -> ${s.vi}`).join(', ');
+          const systemPrompt = "Bạn là giáo viên tiếng Anh lớp 3. Tạo đề JSON 20 câu hỏi (multiple_choice, fill_blank, arrange, reading). Cấp độ: nhan_biet, thong_hieu, van_dung. Phải có lời giải. Đáp án tiếng Anh ưu tiên.";
+          const userQuery = `Hãy tạo 20 câu hỏi tiếng Anh cho học sinh tiểu học: ${lesson.name}. Từ vựng: ${vocabStr}. Câu: ${sentenceStr}. Schema JSON yêu cầu: [{"id": "q1", "type": "multiple_choice", "level": "nhan_biet", "question": "...", "options": ["A", "B", "C", "D"], "answer": "...", "explanation": "..."}]`;
+
+          const parsedArr = await callGeminiAPI([{ parts: [{ text: userQuery }] }], systemPrompt, true);
+          if (parsedArr && parsedArr.length >= 5) { setQuestions(parsedArr.slice(0, 20)); } 
+          else throw new Error("Format error");
+        } catch (err) {
+          setQuestions(generateLocalQuiz(lesson));
+        } finally {
+          setLoading(false); setCurrentIndex(0); setIsAnswered(false); setSelectedOption(""); setTextInput(""); setScrambledSelection([]); setShowCompleted(false); setScore(0);
+        }
+      };
+
+      const submitAnswer = () => {
+        if (isAnswered) return;
+        const currentQ = questions[currentIndex];
+        let userAns = currentQ.type === "fill_blank" ? textInput : currentQ.type === "arrange" ? scrambledSelection.map(s => s.word).join(" ") : selectedOption;
+        let isCorrectCheck = currentQ.type === "fill_blank" || currentQ.type === "arrange" ? normalizeString(userAns) === normalizeString(currentQ.answer) : userAns.trim() === currentQ.answer.trim();
+        
+        if (isCorrectCheck) { playSynthesizerSound('correct'); setScore(p => p + 1); setStars(p => p + 1); } 
+        else { playSynthesizerSound('incorrect'); }
+        setIsCorrect(isCorrectCheck); setIsAnswered(true);
+      };
+
+      if (loading) return <div className="bg-white p-16 rounded-[2.5rem] border-4 border-orange-100 shadow-lg text-center animate-fadeIn w-full"><i className="fa-solid fa-graduation-cap text-7xl text-orange-400 animate-bounce mb-6 block drop-shadow-md"></i><h4 className="text-3xl heading-font text-emerald-900">Loading Smart Quiz...</h4><p className="text-orange-600 font-bold mt-2 text-lg">Đang tạo bài kiểm tra thông minh dành riêng cho bé...</p></div>;
+      if (showCompleted) return <div className="bg-white p-12 rounded-[2.5rem] border-4 border-pink-200 text-center animate-fadeIn shadow-lg w-full"><span className="text-8xl animate-bounce inline-block mb-4 drop-shadow-lg">🏆</span><h3 className="text-4xl heading-font text-pink-600 mt-4">Quiz Completed!</h3><p className="mt-4 font-black text-emerald-800 text-xl">Score (Điểm): {score}/{questions.length} <br/><span className="text-orange-500 text-lg mt-2 inline-block">Earned +{score} Stars!</span></p><button onClick={() => { playSynthesizerSound('click'); fetchOrGenerateQuiz(); }} className="bubble-btn bg-emerald-500 hover:bg-emerald-600 border-b-4 border-emerald-700 text-white font-black px-8 py-4 rounded-[1.5rem] mt-8 text-xl">Take another Quiz / Làm đề khác</button></div>;
+
+      const currentQ = questions[currentIndex];
+      return (
+        <div className="bg-white p-6 md:p-8 rounded-[2.5rem] border-4 border-emerald-100 shadow-lg animate-fadeIn w-full">
+          <div className="flex items-center justify-between mb-6 border-b-4 border-emerald-50 pb-6">
+            <h3 className="text-2xl md:text-3xl heading-font text-emerald-800"><i className="fa-solid fa-file-signature text-rose-500 mr-2"></i> English Quiz</h3>
+            <button onClick={onBack} className="bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold px-5 py-2.5 rounded-2xl text-sm">Exit / Thoát</button>
+          </div>
+          
+          <ProgressBar current={currentIndex + (isAnswered ? 1 : 0)} total={questions.length} label="Tiến độ bài kiểm tra" />
+
+          <div className="bg-orange-50 rounded-[2rem] p-6 md:p-8 border-4 border-orange-100 mb-8 shadow-inner">
+            <div className="flex justify-between items-center mb-6">
+              <span className="text-sm font-black px-4 py-2 bg-white border-2 border-orange-200 text-orange-600 rounded-full shadow-sm">Question {currentIndex + 1} / {questions.length}</span>
+              {currentQ.type === "reading" && <span className="text-sm font-black px-4 py-2 bg-sky-100 text-sky-700 rounded-full">📖 Reading</span>}
+            </div>
+            
+            {currentQ.type === "reading" && currentQ.readingPassage && (
+              <div className="bg-white p-5 rounded-2xl border-2 border-sky-100 mb-6 font-bold text-sky-900 leading-relaxed text-lg">
+                {currentQ.readingPassage}
+              </div>
+            )}
+            
+            <h4 className="text-xl md:text-2xl font-extrabold text-emerald-900 mb-8 leading-snug">{currentQ.question}</h4>
+            
+            {currentQ.type === "multiple_choice" || currentQ.type === "reading" || currentQ.type === "matching" ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {currentQ.options?.map((opt, idx) => (
+                  <button key={idx} disabled={isAnswered} onClick={() => { playSynthesizerSound('click'); setSelectedOption(opt); }} className={`p-4 md:p-5 rounded-[1.5rem] font-bold text-left border-4 flex gap-4 transition-all text-lg ${selectedOption === opt ? 'bg-emerald-100 border-emerald-500 text-emerald-800 scale-[1.02] shadow-sm' : 'bg-white border-white hover:border-orange-300 shadow-sm'}`}>
+                    <span className="w-8 h-8 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center text-sm font-black shrink-0">{String.fromCharCode(65 + idx)}</span><span className="flex-1 flex items-center">{renderVisual(opt, "text-xl")}</span>
+                  </button>
+                ))}
+              </div>
+            ) : currentQ.type === "fill_blank" ? (
+              <input type="text" disabled={isAnswered} value={textInput} onChange={e => setTextInput(e.target.value)} className="w-full bg-white border-4 border-orange-200 p-5 rounded-[1.5rem] focus:border-emerald-500 font-bold outline-none text-xl shadow-sm text-center" placeholder="Type answer here... (Nhập đáp án...)" />
+            ) : currentQ.type === "arrange" ? (
+              <div>
+                <div className="flex flex-wrap gap-3 mb-6 bg-white border-4 border-dashed border-emerald-200 rounded-[1.5rem] p-5 min-h-[80px] shadow-inner items-center justify-center">
+                  {scrambledSelection.map((item, i) => <span key={i} className="bg-emerald-500 text-white font-black px-4 py-2 rounded-xl text-lg shadow-sm">{item.word}</span>)}
+                  {scrambledSelection.length === 0 && <span className="text-slate-400 font-bold">Tap words to build the sentence...</span>}
+                </div>
+                <div className="flex flex-wrap gap-3 justify-center">
+                  {currentQ.options?.map((word, idx) => {
+                    const isSelected = scrambledSelection.some(item => item.idx === idx);
+                    return <button key={idx} disabled={isAnswered} onClick={() => { playSynthesizerSound('click'); isSelected ? setScrambledSelection(p => p.filter(i => i.idx !== idx)) : setScrambledSelection(p => [...p, { word, idx }]); }} className={`px-5 py-3 rounded-[1.25rem] font-black border-4 text-lg transition-all ${isSelected ? 'bg-slate-100 border-slate-200 opacity-40 scale-90' : 'bg-white border-orange-200 hover:border-emerald-400 hover:-translate-y-1 shadow-sm text-emerald-800'}`}>{word}</button>;
+                  })}
+                </div>
+              </div>
+            ) : null}
+          </div>
+
+          {isAnswered && (
+            <div className={`p-6 rounded-[2rem] mb-8 border-4 flex flex-col sm:flex-row items-center sm:items-start gap-4 animate-fadeIn shadow-sm ${isCorrect ? 'bg-green-50 border-green-300' : 'bg-rose-50 border-rose-300'}`}>
+              <div className="text-5xl">{isCorrect ? <i className="fa-solid fa-circle-check text-green-500"></i> : <i className="fa-solid fa-circle-xmark text-rose-500"></i>}</div>
+              <div className="text-center sm:text-left">
+                <h5 className={`font-black text-xl mb-1 ${isCorrect ? 'text-green-700' : 'text-rose-700'}`}>{isCorrect ? "Correct! (Tuyệt vời!)" : `Incorrect! The answer is: "${currentQ.answer}"`}</h5>
+                <p className="text-base font-bold text-slate-600 leading-relaxed bg-white/60 p-3 rounded-xl mt-2">{currentQ.explanation}</p>
+              </div>
+            </div>
+          )}
+
+          <div className="flex justify-center sm:justify-end pt-2">
+            {!isAnswered ? 
+              <button onClick={submitAnswer} className="bubble-btn bg-orange-500 hover:bg-orange-600 border-b-4 border-orange-700 text-white font-black px-10 py-4 rounded-[1.5rem] text-xl shadow-md w-full sm:w-auto">Check Answer</button> 
+              : 
+              <button onClick={() => { playSynthesizerSound('click'); if(currentIndex+1<questions.length){ setCurrentIndex(p=>p+1); setIsAnswered(false); setSelectedOption(""); setTextInput(""); setScrambledSelection([]); } else setShowCompleted(true); }} className="bubble-btn bg-emerald-500 hover:bg-emerald-600 border-b-4 border-emerald-700 text-white font-black px-10 py-4 rounded-[1.5rem] text-xl shadow-md w-full sm:w-auto animate-pulse">Next <i className="fa-solid fa-arrow-right ml-2"></i></button>
+            }
+          </div>
+        </div>
+      );
+    }
+
+    function WordMatchingGame({ lesson, onBack, stars, setStars }) {
+      const [cards, setCards] = useState([]); const [selected, setSelected] = useState([]); const [matched, setMatched] = useState([]); const [finished, setFinished] = useState(false);
+
+      useEffect(() => {
+        const rawItems = lesson.vocab.slice(0, 6); 
+        const englishCards = rawItems.map((v, i) => ({ id: `eng-${i}`, term: v.word, lang: 'en', pairIndex: i }));
+        const vietCards = rawItems.map((v, i) => ({ id: `viet-${i}`, term: v.viet, lang: 'vi', pairIndex: i }));
+        setCards([...englishCards, ...vietCards].sort(() => Math.random() - 0.5));
+      }, [lesson]);
+
+      const handleCardClick = (card) => {
+        if (matched.includes(card.id) || selected.some(s => s.id === card.id) || selected.length >= 2) return;
+        playSynthesizerSound('click'); const nextSelected = [...selected, card]; setSelected(nextSelected);
+        if (nextSelected.length === 2) {
+          if (nextSelected[0].pairIndex === nextSelected[1].pairIndex && nextSelected[0].lang !== nextSelected[1].lang) {
+            setTimeout(() => { playSynthesizerSound('correct'); const newMatched = [...matched, nextSelected[0].id, nextSelected[1].id]; setMatched(newMatched); setSelected([]); setStars(p => p + 2); if (newMatched.length === cards.length) setFinished(true); }, 500);
+          } else setTimeout(() => { playSynthesizerSound('incorrect'); setSelected([]); }, 1000);
+        }
+      };
+
+      if (finished) return <div className="bg-white p-12 rounded-[2.5rem] text-center animate-fadeIn border-4 border-emerald-200 w-full"><span className="text-8xl animate-bounce inline-block mb-6 drop-shadow-md">🎉</span><h3 className="text-4xl heading-font text-emerald-600">Great Job!</h3><p className="mt-3 text-orange-600 font-bold text-xl">All matched! (Bé đã ghép đúng tất cả thẻ)</p><button onClick={onBack} className="bubble-btn mt-8 bg-emerald-500 hover:bg-emerald-600 border-b-4 border-emerald-700 text-white px-8 py-4 font-black text-xl rounded-[1.5rem] shadow-md">Back / Trở lại</button></div>;
+      
+      return (
+        <div className="bg-white p-8 rounded-[2.5rem] border-4 border-emerald-100 animate-fadeIn shadow-lg bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] w-full">
+          <div className="flex justify-between mb-6 bg-white/90 p-4 rounded-2xl"><h3 className="text-3xl heading-font text-emerald-800"><i className="fa-solid fa-layer-group text-orange-500 mr-2"></i> Match the Words</h3><button onClick={onBack} className="bg-slate-100 hover:bg-slate-200 font-extrabold px-5 py-2.5 rounded-2xl text-sm">Exit</button></div>
+          
+          <ProgressBar current={matched.length / 2} total={cards.length > 0 ? cards.length / 2 : 1} label="Số thẻ đã ghép đúng" />
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-5 max-w-4xl mx-auto mt-4">
+            {cards.map(c => <div key={c.id} onClick={() => handleCardClick(c)} className={`h-28 flex items-center justify-center p-4 text-center rounded-[1.5rem] cursor-pointer border-4 font-black capitalize transition-all text-lg md:text-xl shadow-sm ${matched.includes(c.id) ? 'bg-green-100 border-green-400 text-green-700 opacity-60 scale-95' : selected.some(s=>s.id===c.id) ? 'bg-orange-100 border-orange-400 text-orange-800 scale-105 shadow-md' : 'bg-white border-emerald-100 text-emerald-900 hover:-translate-y-1.5 hover:border-emerald-300 hover:shadow-md'}`}>{c.term}</div>)}
+          </div>
+        </div>
+      );
+    }
+
+    function SpellingQuestGame({ lesson, onBack, stars, setStars }) {
+      const [vocabIndex, setVocabIndex] = useState(0); const [letters, setLetters] = useState([]); const [userSpell, setUserSpell] = useState([]); const [completed, setCompleted] = useState(false); const [finishedAll, setFinishedAll] = useState(false);
+      const currentWord = lesson.vocab[vocabIndex];
+
+      useEffect(() => { if (currentWord) { setLetters(currentWord.word.replace(/\s+/g, '').split('').map((val, id) => ({ id, value: val, isPicked: false })).sort(() => Math.random() - 0.5)); setUserSpell([]); setCompleted(false); } }, [vocabIndex, currentWord]);
+
+      const handleLetterClick = (letter) => {
+        if (letter.isPicked || completed) return;
+        playSynthesizerSound('click'); setLetters(p => p.map(l => l.id === letter.id ? { ...l, isPicked: true } : l));
+        const nextSpell = [...userSpell, letter]; setUserSpell(nextSpell);
+        if (nextSpell.length === currentWord.word.replace(/\s+/g, '').length) {
+          if (nextSpell.map(l => l.value).join('').toLowerCase() === currentWord.word.replace(/\s+/g, '').toLowerCase()) { setTimeout(() => { playSynthesizerSound('correct'); setCompleted(true); setStars(p => p + 3); }, 400); } 
+          else { setTimeout(() => { playSynthesizerSound('incorrect'); setLetters(p => p.map(l => ({ ...l, isPicked: false }))); setUserSpell([]); }, 1000); }
+        }
+      };
+
+      if (finishedAll) return <div className="bg-white p-12 rounded-[2.5rem] text-center animate-fadeIn border-4 border-orange-200 w-full"><span className="text-8xl animate-bounce inline-block mb-6 drop-shadow-md">🏆</span><h3 className="text-4xl heading-font text-orange-600">Spelling Master!</h3><p className="mt-3 text-emerald-700 font-bold text-xl">Bé đánh vần quá giỏi!</p><button onClick={onBack} className="bubble-btn mt-8 bg-orange-500 hover:bg-orange-600 border-b-4 border-orange-700 text-white px-8 py-4 font-black text-xl rounded-[1.5rem] shadow-md">Back / Trở lại</button></div>;
+      
+      return (
+        <div className="bg-white p-8 rounded-[2.5rem] border-4 border-orange-100 animate-fadeIn shadow-lg w-full">
+          <div className="flex justify-between mb-6"><h3 className="text-3xl heading-font text-orange-800"><i className="fa-solid fa-spell-check text-pink-500 mr-2"></i> Spelling Game</h3><button onClick={onBack} className="bg-slate-100 hover:bg-slate-200 font-extrabold px-5 py-2.5 rounded-2xl text-sm">Exit</button></div>
+          
+          <ProgressBar current={vocabIndex + (completed ? 1 : 0)} total={lesson.vocab.length} label="Tiến độ đánh vần" />
+
+          <div className="flex flex-col items-center mt-4">
+            <div className="flex items-center gap-4 bg-orange-50 px-8 py-4 rounded-[2rem] border-4 border-orange-200 mb-10 shadow-sm">
+              <span className="text-5xl">{currentWord.emoji}</span>
+              <h4 className="text-2xl font-extrabold text-emerald-800 capitalize">{currentWord.viet}</h4>
+            </div>
+            
+            <div className="flex gap-3 mb-10 flex-wrap justify-center p-6 bg-slate-50 rounded-[2rem] border-4 border-dashed border-emerald-200 w-full max-w-2xl min-h-[120px] items-center shadow-inner">
+              {currentWord.word.replace(/\s+/g, '').split('').map((_, i) => <div key={i} className={`w-14 h-14 md:w-16 md:h-16 border-b-8 text-3xl font-black flex items-center justify-center transition-all rounded-xl ${userSpell[i] ? 'border-emerald-500 bg-emerald-100 text-emerald-800 shadow-sm' : 'border-slate-300 text-transparent bg-white shadow-sm'}`}>{userSpell[i]?.value.toUpperCase() || 'A'}</div>)}
+            </div>
+            
+            <div className="flex gap-4 justify-center mb-10 flex-wrap max-w-2xl">
+              {letters.map(l => <button key={l.id} disabled={l.isPicked || completed} onClick={() => handleLetterClick(l)} className={`w-14 h-14 md:w-16 md:h-16 text-2xl font-black border-4 rounded-[1.25rem] transition-all ${l.isPicked ? 'bg-slate-100 border-slate-200 opacity-30 scale-75' : 'bg-white border-orange-300 text-orange-700 shadow-sm hover:-translate-y-2 hover:bg-orange-50 hover:shadow-md'}`}>{l.value.toUpperCase()}</button>)}
+            </div>
+            
+            {completed && <button onClick={() => { playSynthesizerSound('click'); if(vocabIndex+1<lesson.vocab.length) setVocabIndex(p=>p+1); else setFinishedAll(true); }} className="bubble-btn bg-emerald-500 hover:bg-emerald-600 border-b-4 border-emerald-700 text-white px-8 py-4 rounded-[1.5rem] font-black text-xl animate-bounce shadow-md">Next Word <i className="fa-solid fa-arrow-right ml-2"></i></button>}
+          </div>
+        </div>
+      );
+    }
+
+    function SentenceBuilderGame({ lesson, onBack, stars, setStars }) {
+      const [sentenceIndex, setSentenceIndex] = useState(0); const [wordBlocks, setWordBlocks] = useState([]); const [userSentence, setUserSentence] = useState([]); const [completed, setCompleted] = useState(false); const [finishedAll, setFinishedAll] = useState(false);
+      const currentSentence = lesson.sentences[sentenceIndex];
+
+      useEffect(() => { if (currentSentence) { setWordBlocks(currentSentence.eng.split(/\s+/).map((w, id) => ({ id, word: w, isSelected: false })).sort(() => Math.random() - 0.5)); setUserSentence([]); setCompleted(false); } }, [sentenceIndex, currentSentence]);
+
+      const handleWordBlockClick = (block) => {
+        if (block.isSelected || completed) return;
+        playSynthesizerSound('click'); setWordBlocks(p => p.map(b => b.id === block.id ? { ...b, isSelected: true } : b));
+        const nextSentence = [...userSentence, block]; setUserSentence(nextSentence);
+        if (nextSentence.length === currentSentence.eng.split(/\s+/).length) {
+          if (normalizeString(nextSentence.map(b => b.word).join(' ')) === normalizeString(currentSentence.eng)) { setTimeout(() => { playSynthesizerSound('correct'); setCompleted(true); setStars(p => p + 5); }, 400); } 
+          else { setTimeout(() => { playSynthesizerSound('incorrect'); setWordBlocks(p => p.map(b => ({ ...b, isSelected: false }))); setUserSentence([]); }, 1200); }
+        }
+      };
+
+      if (finishedAll) return <div className="bg-white p-12 rounded-[2.5rem] text-center animate-fadeIn border-4 border-pink-200 w-full"><span className="text-8xl animate-bounce inline-block mb-6 drop-shadow-md">🧩</span><h3 className="text-4xl heading-font text-pink-600">Great Builder!</h3><p className="mt-3 text-emerald-700 font-bold text-xl">Bé ghép câu xuất sắc!</p><button onClick={onBack} className="bubble-btn mt-8 bg-pink-500 hover:bg-pink-600 border-b-4 border-pink-700 text-white px-8 py-4 font-black text-xl rounded-[1.5rem] shadow-md">Back / Trở lại</button></div>;
+      
+      return (
+        <div className="bg-white p-8 rounded-[2.5rem] border-4 border-pink-100 animate-fadeIn shadow-lg w-full">
+          <div className="flex justify-between mb-6"><h3 className="text-3xl heading-font text-pink-800"><i className="fa-solid fa-puzzle-piece text-emerald-500 mr-2"></i> Build a Sentence</h3><button onClick={onBack} className="bg-slate-100 hover:bg-slate-200 font-extrabold px-5 py-2.5 rounded-2xl text-sm">Exit</button></div>
+          
+          <ProgressBar current={sentenceIndex + (completed ? 1 : 0)} total={lesson.sentences.length} label="Số câu đã hoàn thành" />
+
+          <div className="flex flex-col items-center mt-4">
+            <div className="bg-pink-50 px-8 py-4 rounded-[2rem] border-4 border-pink-200 mb-10 text-center shadow-sm max-w-2xl">
+              <h4 className="text-xl font-black text-pink-700 leading-snug">{currentSentence.vi}</h4>
+            </div>
+            
+            <div className="w-full max-w-3xl min-h-[100px] border-4 border-dashed border-emerald-300 rounded-[2rem] p-6 flex flex-wrap gap-3 justify-center items-center mb-10 bg-emerald-50/50 shadow-inner">
+              {userSentence.length === 0 && <span className="text-emerald-400 font-bold text-lg">Tap the blocks below...</span>}
+              {userSentence.map((b, i) => <div key={i} className="bg-emerald-500 text-white font-black px-6 py-3 rounded-2xl text-xl animate-fadeIn shadow-md border-b-4 border-emerald-700">{b.word}</div>)}
+            </div>
+            
+            <div className="flex flex-wrap gap-4 justify-center mb-10 max-w-3xl">
+              {wordBlocks.map(b => <button key={b.id} disabled={b.isSelected || completed} onClick={() => handleWordBlockClick(b)} className={`font-black px-6 py-4 rounded-[1.25rem] border-4 text-xl transition-all ${b.isSelected ? 'bg-slate-100 border-slate-200 text-slate-400 opacity-40 scale-75' : 'bg-white border-orange-300 text-orange-700 shadow-sm hover:-translate-y-1.5 hover:bg-orange-50 hover:shadow-md'}`}>{b.word}</button>)}
+            </div>
+            
+            {completed && <button onClick={() => { playSynthesizerSound('click'); if(sentenceIndex+1<lesson.sentences.length) setSentenceIndex(p=>p+1); else setFinishedAll(true); }} className="bubble-btn bg-pink-500 hover:bg-pink-600 border-b-4 border-pink-700 text-white px-8 py-4 rounded-[1.5rem] font-black text-xl animate-bounce shadow-md">Next Sentence <i className="fa-solid fa-arrow-right ml-2"></i></button>}
+          </div>
+        </div>
+      );
+    }
+
+    function AIStoryTime({ lesson, onBack, stars, setStars }) {
+      const [storyData, setStoryData] = useState(null);
+      const [loading, setLoading] = useState(true);
+
+      useEffect(() => { generateStory(); }, [lesson]);
+
+      const generateStory = async () => {
+        setLoading(true); setStoryData(null);
+        try {
+          const vocabList = lesson.vocab.map(v => v.word).join(', ');
+          const systemInstruction = "Bạn là người kể chuyện thiếu nhi bằng tiếng Anh. Hãy sáng tác một câu chuyện cực kỳ ngắn (4-5 câu), hài hước và thật dễ hiểu cho học sinh lớp 3. YÊU CẦU BẮT BUỘC: Sử dụng các từ vựng sau: " + vocabList;
+          const userPrompt = "Hãy tạo truyện và trả về ĐÚNG định dạng JSON sau, không kèm bất kỳ markdown hay text nào khác:\n{ \"title\": \"Tên truyện tiếng Anh\", \"sentences\": [ {\"en\": \"Câu tiếng Anh\", \"vi\": \"Dịch nghĩa tiếng Việt\"} ] }";
+          
+          const result = await callGeminiAPI([{ parts: [{ text: userPrompt }] }], systemInstruction, true);
+          setStoryData(result);
+          setStars(p => p + 2); // Tặng 2 sao vì đọc truyện AI
+        } catch (err) {
+          setStoryData({ title: "Oops! Phép Thuật Gặp Lỗi", sentences: [{en: "The AI magic is sleeping. Please try again later!", vi: "Phép thuật AI đang ngủ. Bé hãy thử lại sau nhé!"}]});
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      return (
+        <div className="bg-white p-8 rounded-[2.5rem] border-4 border-purple-200 animate-fadeIn shadow-lg relative overflow-hidden w-full">
+          <div className="absolute top-0 right-0 w-48 h-48 bg-purple-50 rounded-bl-[100%] z-0"></div>
+          <div className="flex justify-between mb-8 relative z-10">
+            <h3 className="text-3xl heading-font text-purple-800"><i className="fa-solid fa-wand-magic-sparkles text-purple-500 mr-3"></i>✨ AI Story Magic</h3>
+            <button onClick={onBack} className="bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold px-6 py-3 rounded-2xl text-base">Exit / Thoát</button>
+          </div>
+          
+          {loading ? (
+            <div className="text-center py-20 relative z-10">
+              <i className="fa-solid fa-hat-wizard text-7xl text-purple-400 animate-bounce mb-8 drop-shadow-md"></i>
+              <h4 className="text-3xl heading-font text-purple-700 mb-2">Đang gọi phép thuật AI...</h4>
+              <p className="text-slate-500 font-bold text-lg">Cùng chờ xem câu chuyện từ vựng hôm nay là gì nhé!</p>
+            </div>
+          ) : (
+            <div className="relative z-10 flex flex-col items-center">
+              <h4 className="text-3xl md:text-4xl heading-font text-indigo-800 mb-10 text-center bg-indigo-50 px-10 py-4 rounded-[2rem] border-4 border-indigo-200 shadow-sm leading-tight">{storyData?.title}</h4>
+              <div className="flex flex-col gap-6 max-w-4xl w-full">
+                {storyData?.sentences?.map((s, i) => (
+                  <div key={i} className="bg-white p-6 md:p-8 rounded-[2rem] border-4 border-purple-50 shadow-sm hover:shadow-md hover:border-purple-200 transition-all group flex flex-col md:flex-row items-start gap-5">
+                    <button onClick={() => speakText(s.en)} className="w-14 h-14 shrink-0 bg-purple-100 text-purple-600 rounded-[1.25rem] flex items-center justify-center text-2xl hover:bg-purple-500 hover:text-white transition-colors border-2 border-purple-200 shadow-sm"><i className="fa-solid fa-volume-high"></i></button>
+                    <div>
+                      <p className="text-2xl font-black text-slate-800 leading-relaxed mb-3">{s.en}</p>
+                      <p className="text-lg font-bold text-orange-600 bg-orange-50 px-4 py-2 rounded-xl inline-block">{s.vi}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-12 flex gap-4">
+                <button onClick={() => { playSynthesizerSound('click'); generateStory(); }} className="bubble-btn bg-purple-500 hover:bg-purple-600 border-b-4 border-purple-700 text-white px-8 py-4 font-black text-xl rounded-[1.5rem] shadow-md flex items-center"><i className="fa-solid fa-rotate-right mr-3"></i> Sáng Tác Truyện Khác</button>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function AITutorChat({ lesson, onBack, stars, setStars }) {
+      const [messages, setMessages] = useState([{role: "model", text: `Hello! I'm Professor Owl 🦉. Let's practice English! (Chào bé, thầy là Cú Mèo, cùng trò chuyện bằng tiếng Anh về "${lesson.name}" nhé!)`}]);
+      const [input, setInput] = useState("");
+      const [loading, setLoading] = useState(false);
+      const chatEndRef = useRef(null);
+
+      const scrollToBottom = () => chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+      useEffect(() => { scrollToBottom(); }, [messages]);
+
+      const sendMessage = async () => {
+        if (!input.trim() || loading) return;
+        playSynthesizerSound('click');
+        const userMsg = input.trim();
+        setInput("");
+        const newMessages = [...messages, { role: "user", text: userMsg }];
+        setMessages(newMessages);
+        setLoading(true);
+
+        try {
+          const vocabList = lesson.vocab.map(v => v.word).join(', ');
+          const systemInstruction = `Bạn là Thầy Cú Mèo (Professor Owl) vui tính, gia sư tiếng Anh cho học sinh lớp 3. Trả lời cực kỳ ngắn gọn (1-2 câu). Chủ đề bài học hiện tại: ${lesson.name}. Từ vựng bé vừa học: ${vocabList}. Khuyến khích bé dùng tiếng Anh. Thỉnh thoảng dùng emoji 🦉. Nếu bé chat tiếng Việt, hãy dịch sang tiếng Anh giúp bé học và hỏi lại một câu đơn giản.`;
+          
+          const contents = newMessages.map(m => ({
+            role: m.role,
+            parts: [{ text: m.text }]
+          }));
+
+          const responseText = await callGeminiAPI(contents, systemInstruction, false);
+          setMessages([...newMessages, { role: "model", text: responseText }]);
+          setStars(p => p + 1); // Tặng 1 sao mỗi lần chat
+        } catch (err) {
+          setMessages([...newMessages, { role: "model", text: "Oops! Mạng của Thầy Cú đang yếu, bé gửi lại tin nhắn nhé 🦉" }]);
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      return (
+        <div className="bg-white p-6 md:p-8 rounded-[2.5rem] border-4 border-teal-200 animate-fadeIn shadow-lg flex flex-col h-[750px] w-full">
+          <div className="flex justify-between mb-6 border-b-4 border-teal-50 pb-6 shrink-0">
+            <h3 className="text-3xl heading-font text-teal-800"><i className="fa-solid fa-robot text-teal-500 mr-3"></i> ✨ Chat Với Thầy Cú Mèo</h3>
+            <button onClick={onBack} className="bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold px-6 py-3 rounded-2xl text-base">Exit / Thoát</button>
+          </div>
+          
+          <div className="flex-1 overflow-y-auto custom-scrollbar p-6 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] bg-slate-50 rounded-[2rem] mb-6 border-4 border-slate-100 flex flex-col gap-6 shadow-inner">
+            {messages.map((m, i) => (
+              <div key={i} className={`flex items-end gap-4 max-w-[85%] ${m.role === "user" ? "self-end flex-row-reverse" : "self-start"}`}>
+                <div className={`w-12 h-12 rounded-[1.25rem] flex items-center justify-center text-2xl shrink-0 shadow-sm border-2 ${m.role === "user" ? "bg-orange-100 border-orange-200" : "bg-teal-100 border-teal-300"}`}>
+                  {m.role === "user" ? "👦" : "🦉"}
+                </div>
+                <div className={`p-5 rounded-[1.5rem] shadow-md text-xl font-bold leading-relaxed ${m.role === "user" ? "bg-orange-500 text-white rounded-br-none border-b-4 border-orange-700" : "bg-white border-2 border-teal-100 text-slate-700 rounded-bl-none border-b-4 border-slate-200"}`}>
+                  {m.text}
+                </div>
+                {m.role === "model" && <button onClick={() => speakText(m.text)} className="w-10 h-10 rounded-[1rem] bg-teal-50 hover:bg-teal-100 border-2 border-teal-200 flex items-center justify-center text-teal-600 shrink-0 transition-colors shadow-sm"><i className="fa-solid fa-volume-high"></i></button>}
+              </div>
+            ))}
+            {loading && (
+              <div className="flex items-end gap-4 self-start max-w-[85%]">
+                <div className="w-12 h-12 rounded-[1.25rem] flex items-center justify-center text-2xl shrink-0 bg-teal-100 border-2 border-teal-300">🦉</div>
+                <div className="p-5 rounded-[1.5rem] bg-white border-2 border-teal-100 text-slate-400 rounded-bl-none flex gap-2 shadow-sm">
+                  <span className="animate-bounce text-2xl">.</span><span className="animate-bounce text-2xl" style={{animationDelay: '0.1s'}}>.</span><span className="animate-bounce text-2xl" style={{animationDelay: '0.2s'}}>.</span>
+                </div>
+              </div>
+            )}
+            <div ref={chatEndRef} />
+          </div>
+          
+          <div className="flex gap-4 shrink-0">
+            <input 
+              type="text" 
+              value={input} 
+              onChange={(e) => setInput(e.target.value)} 
+              onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
+              placeholder="Nhập tiếng Anh hoặc tiếng Việt để chat với Cú Mèo..." 
+              className="flex-1 bg-white border-4 border-teal-100 p-5 rounded-[1.5rem] font-bold text-xl outline-none focus:border-teal-400 transition-colors shadow-sm"
+            />
+            <button onClick={sendMessage} disabled={loading || !input.trim()} className="bubble-btn bg-teal-500 hover:bg-teal-600 text-white w-20 h-20 rounded-[1.5rem] flex items-center justify-center text-3xl shadow-md border-b-4 border-teal-700 disabled:opacity-50"><i className="fa-solid fa-paper-plane"></i></button>
+          </div>
+        </div>
+      );
+    }
+
+    function SpeedSprintGame({ lesson, onBack, stars, setStars }) {
+      const [timeLeft, setTimeLeft] = useState(30);
+      const [score, setScore] = useState(0);
+      const [isPlaying, setIsPlaying] = useState(false);
+      const [isFinished, setIsFinished] = useState(false);
+      const [currentWord, setCurrentWord] = useState(null);
+      const [options, setOptions] = useState([]);
+      const timerRef = useRef(null);
+      const starsEarnedRef = useRef(0);
+
+      const startGame = () => {
+        playSynthesizerSound('success');
+        setScore(0);
+        setTimeLeft(30);
+        setIsPlaying(true);
+        setIsFinished(false);
+        starsEarnedRef.current = 0;
+        nextQuestion();
+        
+        timerRef.current = setInterval(() => {
+          setTimeLeft(prev => {
+            if (prev <= 1) {
+              clearInterval(timerRef.current);
+              setIsPlaying(false);
+              setIsFinished(true);
+              return 0;
+            }
+            return prev - 1;
+          });
+        }, 1000);
+      };
+
+      useEffect(() => {
+        return () => clearInterval(timerRef.current);
+      }, []);
+
+      useEffect(() => {
+        if (isFinished) {
+          const earned = Math.floor(score / 2);
+          if (earned > 0 && starsEarnedRef.current !== score) {
+            setStars(p => p + earned);
+            starsEarnedRef.current = score; 
+          }
+        }
+      }, [isFinished, score, setStars]);
+
+      const nextQuestion = () => {
+        const word = lesson.vocab[Math.floor(Math.random() * lesson.vocab.length)];
+        setCurrentWord(word);
+        let choices = [word];
+        const others = lesson.vocab.filter(v => v.word !== word.word).sort(() => Math.random() - 0.5);
+        choices = [...choices, ...others.slice(0, 3)].sort(() => Math.random() - 0.5);
+        setOptions(choices);
+      };
+
+      const handleAnswer = (opt) => {
+        if (opt.word === currentWord.word) {
+          playSynthesizerSound('correct');
+          setScore(p => p + 1);
+          speakText(opt.word);
+          nextQuestion();
+        } else {
+          playSynthesizerSound('incorrect');
+          setTimeLeft(prev => Math.max(0, prev - 2)); 
+        }
+      };
+
+      if (isFinished) {
+        const earned = Math.floor(score / 2);
+        return (
+          <div className="bg-white p-12 rounded-[2.5rem] text-center animate-fadeIn border-4 border-amber-200 shadow-xl w-full">
+            <span className="text-8xl animate-pulse inline-block mb-6 drop-shadow-md text-amber-500">⚡</span>
+            <h3 className="text-4xl heading-font text-amber-600">Time's Up! (Hết Giờ!)</h3>
+            <p className="mt-4 text-emerald-800 font-bold text-2xl">Score: {score} correct words!</p>
+            <p className="mt-2 text-orange-600 font-black text-xl">Earned +{earned} Stars! 🌟</p>
+            <div className="mt-8 flex justify-center gap-4">
+              <button onClick={startGame} className="bubble-btn bg-amber-500 hover:bg-amber-600 border-b-4 border-amber-700 text-white px-8 py-4 font-black text-xl rounded-[1.5rem] shadow-md">Play Again</button>
+              <button onClick={onBack} className="bubble-btn bg-slate-200 hover:bg-slate-300 border-b-4 border-slate-400 text-slate-700 px-8 py-4 font-black text-xl rounded-[1.5rem] shadow-md">Back</button>
+            </div>
+          </div>
+        );
+      }
+
+      return (
+        <div className="bg-slate-900 p-8 rounded-[2.5rem] border-4 border-amber-400 animate-fadeIn shadow-2xl relative overflow-hidden w-full">
+          <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-amber-900/40 via-slate-900 to-slate-900 z-0"></div>
+          
+          <div className="relative z-10 flex justify-between mb-8 items-center">
+            <h3 className="text-3xl heading-font text-amber-400"><i className="fa-solid fa-bolt text-yellow-300 mr-2 animate-pulse"></i> Speed Sprint</h3>
+            <button onClick={() => { clearInterval(timerRef.current); onBack(); }} className="bg-white/10 hover:bg-white/20 text-white font-extrabold px-5 py-2.5 rounded-2xl text-sm border-2 border-white/20 transition-colors">Exit</button>
+          </div>
+
+          {!isPlaying ? (
+            <div className="relative z-10 flex flex-col items-center py-10">
+              <div className="w-32 h-32 bg-amber-500 rounded-full flex items-center justify-center text-6xl shadow-[0_0_40px_rgba(245,158,11,0.6)] mb-8 animate-bounce border-4 border-yellow-200">⚡</div>
+              <h4 className="text-3xl font-black text-white mb-4 text-center">Ready for a challenge?</h4>
+              <p className="text-amber-200 font-bold text-xl mb-10 text-center max-w-md">Find the English word for the picture as fast as you can! <br/><span className="text-sm text-slate-300">(Phản xạ chọn từ tiếng Anh đúng hình trong 30 giây. Sai bị trừ thời gian!)</span></p>
+              <button onClick={startGame} className="bubble-btn bg-gradient-to-b from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 border-b-4 border-orange-700 text-white font-black px-12 py-5 rounded-[2rem] text-2xl shadow-[0_0_30px_rgba(245,158,11,0.5)]">START NOW!</button>
+            </div>
+          ) : (
+            <div className="relative z-10 flex flex-col items-center">
+              <div className="w-full bg-slate-800 rounded-full h-6 mb-8 border-2 border-slate-600 overflow-hidden relative">
+                <div className={`h-full transition-all duration-1000 ease-linear ${timeLeft > 10 ? 'bg-emerald-500' : 'bg-red-500'}`} style={{ width: `${(timeLeft / 30) * 100}%` }}></div>
+                <span className="absolute inset-0 flex items-center justify-center text-white font-black text-sm">{timeLeft}s</span>
+              </div>
+              
+              <div className="flex justify-between w-full mb-8 px-4">
+                <span className="text-amber-400 font-black text-2xl bg-amber-900/50 px-6 py-2 rounded-2xl border-2 border-amber-700/50">Score: {score}</span>
+              </div>
+
+              {currentWord && (
+                <div className="bg-white/10 backdrop-blur-md p-8 rounded-[2rem] border-4 border-white/20 mb-10 flex flex-col items-center justify-center w-full max-w-md shadow-2xl transform transition-transform">
+                  <span className="text-8xl drop-shadow-lg mb-4">{currentWord.emoji}</span>
+                  <h4 className="text-2xl font-black text-amber-300 capitalize">{currentWord.viet}</h4>
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-4 w-full max-w-2xl">
+                {options.map((opt, idx) => (
+                  <button key={idx} onClick={() => handleAnswer(opt)} className="bubble-btn bg-white hover:bg-amber-100 border-b-4 border-slate-300 hover:border-amber-400 text-slate-800 font-black px-4 py-6 rounded-[1.5rem] text-xl md:text-2xl capitalize shadow-lg transition-colors">
+                    {opt.word}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function SentenceBridgeGame({ lesson, onBack, stars, setStars }) {
+      const [sentenceIndex, setSentenceIndex] = useState(0); 
+      const [wordBlocks, setWordBlocks] = useState([]); 
+      const [bridgeSlots, setBridgeSlots] = useState([]); 
+      const [completed, setCompleted] = useState(false); 
+      const [finishedAll, setFinishedAll] = useState(false);
+      const [errorShake, setErrorShake] = useState(false);
+      const currentSentence = lesson.sentences[sentenceIndex];
+
+      useEffect(() => { 
+        if (currentSentence) { 
+          setWordBlocks(currentSentence.eng.split(/\s+/).map((w, id) => ({ id, word: w, isSelected: false })).sort(() => Math.random() - 0.5)); 
+          setBridgeSlots([]); 
+          setCompleted(false); 
+        } 
+      }, [sentenceIndex, currentSentence]);
+
+      const handleWordClick = (block) => {
+        if (block.isSelected || completed) return;
+        
+        const nextSlotIndex = bridgeSlots.length;
+        const correctWordArr = currentSentence.eng.split(/\s+/);
+        const expectedWord = correctWordArr[nextSlotIndex];
+
+        if (normalizeString(block.word) === normalizeString(expectedWord)) {
+          playSynthesizerSound('correct'); 
+          setWordBlocks(p => p.map(b => b.id === block.id ? { ...b, isSelected: true } : b));
+          const newSlots = [...bridgeSlots, block];
+          setBridgeSlots(newSlots);
+
+          if (newSlots.length === correctWordArr.length) {
+            setTimeout(() => { 
+              playSynthesizerSound('success'); 
+              setCompleted(true); 
+              setStars(p => p + 5); 
+            }, 300);
+          }
+        } else {
+          playSynthesizerSound('incorrect');
+          setErrorShake(true);
+          setTimeout(() => setErrorShake(false), 500);
+        }
+      };
+
+      if (finishedAll) return <div className="bg-white p-12 rounded-[2.5rem] text-center animate-fadeIn border-4 border-sky-200 w-full"><span className="text-8xl animate-bounce inline-block mb-6 drop-shadow-md">🌉</span><h3 className="text-4xl heading-font text-sky-600">Bridge Master!</h3><p className="mt-3 text-emerald-700 font-bold text-xl">Bé đã xây xong toàn bộ cầu sang sông!</p><button onClick={onBack} className="bubble-btn mt-8 bg-sky-500 hover:bg-sky-600 border-b-4 border-sky-700 text-white px-8 py-4 font-black text-xl rounded-[1.5rem] shadow-md">Back / Trở lại</button></div>;
+      
+      const correctWordArr = currentSentence ? currentSentence.eng.split(/\s+/) : [];
+
+      return (
+        <div className="bg-gradient-to-b from-sky-300 to-blue-500 p-8 rounded-[2.5rem] border-4 border-blue-200 animate-fadeIn shadow-xl relative overflow-hidden w-full">
+          <div className="absolute bottom-0 left-0 w-full h-1/2 bg-blue-600/40 rounded-b-[2rem] z-0 flex items-end">
+            <div className="w-full h-4 bg-white/20 animate-pulse"></div>
+          </div>
+
+          <div className="relative z-10 flex justify-between mb-6">
+            <h3 className="text-3xl heading-font text-white drop-shadow-md"><i className="fa-solid fa-bridge-water text-amber-300 mr-2"></i> Word Bridge</h3>
+            <button onClick={onBack} className="bg-white/20 hover:bg-white/30 text-white font-extrabold px-5 py-2.5 rounded-2xl text-sm border-2 border-white/30 transition-colors backdrop-blur-sm">Exit</button>
+          </div>
+
+          <div className="relative z-10 bg-white/20 p-5 rounded-[2rem] backdrop-blur-sm mb-8 border-2 border-white/30 w-full">
+            <ProgressBar current={sentenceIndex + (completed ? 1 : 0)} total={lesson.sentences.length} label="Số cầu đã xây xong" />
+          </div>
+
+          <div className="relative z-10 flex flex-col items-center">
+            <div className="bg-white/90 backdrop-blur-md px-8 py-4 rounded-[2rem] border-4 border-white mb-10 text-center shadow-lg">
+              <h4 className="text-xl font-black text-blue-800 leading-snug">Build the bridge! (Xây cầu đúng thứ tự)<br/><span className="text-amber-600">{currentSentence.vi}</span></h4>
+            </div>
+            
+            <div className={`w-full max-w-4xl min-h-[120px] flex flex-wrap gap-2 justify-center items-center mb-16 p-4 ${errorShake ? 'animate-[shake_0.5s_ease-in-out]' : ''}`}>
+              <style>{`
+                @keyframes shake {
+                  0%, 100% { transform: translateX(0); }
+                  25% { transform: translateX(-10px); }
+                  75% { transform: translateX(10px); }
+                }
+              `}</style>
+              
+              <div className="flex items-center text-4xl mr-4 drop-shadow-lg">🐸</div>
+              
+              {correctWordArr.map((_, i) => (
+                <div key={i} className={`w-28 md:w-32 h-16 rounded-[1rem] border-4 flex items-center justify-center font-black text-lg md:text-xl transition-all ${bridgeSlots[i] ? 'bg-amber-700 border-amber-900 text-amber-100 shadow-[0_8px_0_rgb(120,53,15)] -translate-y-2' : 'bg-blue-800/30 border-blue-900/50 border-dashed text-transparent'}`}>
+                  {bridgeSlots[i] ? bridgeSlots[i].word : '?'}
+                </div>
+              ))}
+              
+              <div className="flex items-center text-4xl ml-4 drop-shadow-lg">🍄</div>
+            </div>
+            
+            <div className="flex flex-wrap gap-4 justify-center mb-10 max-w-3xl bg-white/20 p-6 rounded-[2rem] backdrop-blur-sm border-2 border-white/30">
+              {wordBlocks.map(b => (
+                <button 
+                  key={b.id} 
+                  disabled={b.isSelected || completed} 
+                  onClick={() => handleWordClick(b)} 
+                  className={`font-black px-6 py-4 rounded-[1.25rem] border-b-4 text-xl transition-all ${b.isSelected ? 'bg-amber-900/50 border-amber-900 text-amber-900/50 opacity-0 scale-50' : 'bg-amber-400 border-amber-600 text-amber-900 shadow-lg hover:-translate-y-2 hover:bg-amber-300'}`}
+                >
+                  {b.word}
+                </button>
+              ))}
+            </div>
+            
+            {completed && <button onClick={() => { playSynthesizerSound('click'); if(sentenceIndex+1<lesson.sentences.length) setSentenceIndex(p=>p+1); else setFinishedAll(true); }} className="bubble-btn bg-emerald-500 hover:bg-emerald-600 border-b-4 border-emerald-700 text-white px-10 py-5 rounded-[2rem] font-black text-2xl animate-bounce shadow-xl">Next Level <i className="fa-solid fa-arrow-right ml-2"></i></button>}
+          </div>
+        </div>
+      );
+    }
+
+    function MemorySequenceGame({ lesson, onBack, stars, setStars }) {
+      const [level, setLevel] = useState(1);
+      const [sequence, setSequence] = useState([]);
+      const [userStep, setUserStep] = useState(0);
+      const [phase, setPhase] = useState("start");
+      const [activeHighlight, setActiveHighlight] = useState(null);
+      
+      const vocabulary = lesson.vocab.slice(0, 6);
+
+      const startLevel = (lvl) => {
+        playSynthesizerSound('click');
+        setLevel(lvl);
+        setUserStep(0);
+        
+        const newSeq = [];
+        for (let i = 0; i < lvl + 1; i++) {
+          newSeq.push(vocabulary[Math.floor(Math.random() * vocabulary.length)]);
+        }
+        setSequence(newSeq);
+        setPhase("watch");
+      };
+
+      useEffect(() => {
+        if (phase === "watch" && sequence.length > 0) {
+          let i = 0;
+          const interval = setInterval(() => {
+            if (i < sequence.length) {
+              setActiveHighlight(sequence[i].word);
+              speakText(sequence[i].word);
+              playSynthesizerSound('click');
+              setTimeout(() => setActiveHighlight(null), 600);
+              i++;
+            } else {
+              clearInterval(interval);
+              setPhase("play");
+            }
+          }, 1000);
+          return () => clearInterval(interval);
+        }
+      }, [phase, sequence]);
+
+      const handleUserClick = (vocab) => {
+        if (phase !== "play") return;
+        
+        setActiveHighlight(vocab.word);
+        setTimeout(() => setActiveHighlight(null), 300);
+
+        if (vocab.word === sequence[userStep].word) {
+          playSynthesizerSound('correct');
+          if (userStep + 1 === sequence.length) {
+            setPhase("success");
+            setStars(p => p + level); 
+            playSynthesizerSound('success');
+          } else {
+            setUserStep(p => p + 1);
+          }
+        } else {
+          playSynthesizerSound('incorrect');
+          setPhase("gameover");
+        }
+      };
+
+      return (
+        <div className="bg-slate-900 p-8 rounded-[2.5rem] border-4 border-fuchsia-400 animate-fadeIn shadow-2xl relative overflow-hidden w-full">
+          <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-fuchsia-900/40 via-slate-900 to-slate-900 z-0"></div>
+          
+          <div className="relative z-10 flex justify-between mb-6 items-center">
+            <h3 className="text-3xl heading-font text-fuchsia-400"><i className="fa-solid fa-lock text-pink-300 mr-2"></i> Memory Sequence</h3>
+            <button onClick={onBack} className="bg-white/10 hover:bg-white/20 text-white font-extrabold px-5 py-2.5 rounded-2xl text-sm border-2 border-white/20 transition-colors">Exit</button>
+          </div>
+
+          <div className="relative z-10 flex flex-col items-center min-h-[400px]">
+            <div className="bg-fuchsia-900/50 border-2 border-fuchsia-500/50 px-8 py-3 rounded-full mb-8 shadow-inner">
+               <span className="text-fuchsia-200 font-black text-xl tracking-widest uppercase">Level {level}</span>
+            </div>
+
+            {phase === "start" && (
+              <div className="text-center py-10 animate-fadeIn">
+                <i className="fa-solid fa-brain text-7xl text-fuchsia-400 mb-6 animate-pulse drop-shadow-lg"></i>
+                <h4 className="text-2xl font-black text-white mb-4">Simon Says (Nhớ Chuỗi Từ)</h4>
+                <p className="text-fuchsia-200 font-bold mb-8">Watch the lights and repeat the sequence! <br/><span className="text-sm">(Xem thứ tự từ sáng lên và bấm lại chính xác)</span></p>
+                <button onClick={() => startLevel(1)} className="bubble-btn bg-fuchsia-500 hover:bg-fuchsia-600 border-b-4 border-fuchsia-700 text-white font-black px-10 py-4 rounded-[1.5rem] text-xl shadow-[0_0_20px_rgba(217,70,239,0.5)]">Start Game</button>
+              </div>
+            )}
+
+            {(phase === "watch" || phase === "play") && (
+              <div className="w-full flex flex-col items-center animate-fadeIn">
+                <h4 className={`text-2xl font-black mb-10 transition-colors ${phase === "watch" ? "text-amber-400 animate-pulse" : "text-emerald-400"}`}>
+                  {phase === "watch" ? "👀 Watch carefully! (Quan sát...)" : "👉 Your turn! (Đến lượt bé!)"}
+                </h4>
+                
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-6 max-w-3xl w-full">
+                  {vocabulary.map((v, i) => {
+                    const isLit = activeHighlight === v.word;
+                    return (
+                      <button 
+                        key={i} 
+                        onClick={() => handleUserClick(v)}
+                        disabled={phase === "watch"}
+                        className={`aspect-square rounded-[2rem] border-4 flex flex-col items-center justify-center transition-all duration-300 ${isLit ? 'bg-fuchsia-200 border-fuchsia-100 scale-105 shadow-[0_0_30px_rgba(253,164,175,0.8)]' : 'bg-slate-800 border-slate-600 shadow-md hover:border-fuchsia-500/50'}`}
+                      >
+                        <span className="text-5xl md:text-6xl mb-3 drop-shadow-md">{v.emoji}</span>
+                        <span className={`font-black text-base md:text-lg capitalize ${isLit ? 'text-fuchsia-900' : 'text-slate-300'}`}>{v.word}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                
+                <div className="flex gap-2 mt-10">
+                  {sequence.map((_, idx) => (
+                    <div key={idx} className={`w-4 h-4 rounded-full transition-colors ${idx < userStep ? 'bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.8)]' : 'bg-slate-700'}`}></div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {phase === "success" && (
+              <div className="text-center py-10 animate-fadeIn">
+                <span className="text-7xl animate-bounce inline-block mb-6">🎉</span>
+                <h4 className="text-3xl font-black text-emerald-400 mb-4">Level Cleared!</h4>
+                <p className="text-emerald-200 font-bold mb-8">You remembered {sequence.length} words! (+{level} Stars)</p>
+                <button onClick={() => startLevel(level + 1)} className="bubble-btn bg-emerald-500 hover:bg-emerald-600 border-b-4 border-emerald-700 text-white font-black px-10 py-4 rounded-[1.5rem] text-xl shadow-lg">Next Level <i className="fa-solid fa-arrow-right ml-2"></i></button>
+              </div>
+            )}
+
+            {phase === "gameover" && (
+              <div className="text-center py-10 animate-fadeIn">
+                <span className="text-7xl animate-bounce inline-block mb-6">💥</span>
+                <h4 className="text-3xl font-black text-rose-400 mb-4">Oops! Wrong order!</h4>
+                <p className="text-rose-200 font-bold mb-8">You reached Level {level}. Try again! (Sai thứ tự mất rồi)</p>
+                <button onClick={() => startLevel(1)} className="bubble-btn bg-fuchsia-500 hover:bg-fuchsia-600 border-b-4 border-fuchsia-700 text-white font-black px-10 py-4 rounded-[1.5rem] text-xl shadow-lg">Restart from Level 1</button>
+              </div>
+            )}
+
+          </div>
+        </div>
+      );
+    }
+
+    function App() {
+      const [page, setPage] = useState("home"); 
+      const [selectedUnit, setSelectedUnit] = useState(null);
+      const [selectedLesson, setSelectedLesson] = useState(null);
+      const [stars, setStars] = useState(() => parseInt(localStorage.getItem("eb_up_stars") || "20", 10)); // Cho trước 20 sao
+      const [alertMsg, setAlertMsg] = useState("");
+
+      const [mediaRecorder, setMediaRecorder] = useState(null);
+      const [isRecording, setIsRecording] = useState(false);
+      const [recordings, setRecordings] = useState({}); 
+      const [activeRecordingKey, setActiveRecordingKey] = useState(null);
+
+      const [unlockedStickers, setUnlockedStickers] = useState(["🐰", "⭐️", "🍕"]);
+      const [placedStickers, setPlacedStickers] = useState([
+        { id: 1, emoji: "🐰", x: 120, y: 150, size: 80 }, { id: 2, emoji: "🍕", x: 300, y: 250, size: 70 }
+      ]);
+      const [stickerBg, setStickerBg] = useState("bg-gradient-to-b from-green-100 to-emerald-200");
+
+      useEffect(() => localStorage.setItem("eb_up_stars", stars), [stars]);
+
+      const startMicrophoneRecording = async (key) => {
+        playSynthesizerSound('click');
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const recorder = new MediaRecorder(stream);
+          const chunks = [];
+          recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+          recorder.onstop = () => {
+            const blob = new Blob(chunks, { type: 'audio/webm' });
+            setRecordings(prev => ({ ...prev, [key]: URL.createObjectURL(blob) }));
+            setIsRecording(false); setActiveRecordingKey(null);
+            stream.getTracks().forEach(track => track.stop());
+            playSynthesizerSound('success');
+          };
+          recorder.start(); setMediaRecorder(recorder); setIsRecording(true); setActiveRecordingKey(key);
+        } catch (err) {
+          setAlertMsg("Cannot access Microphone. / Không thể truy cập Microphone của bạn. Vui lòng cấp quyền nhé!");
+        }
+      };
+
+      const stopMicrophoneRecording = () => { if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop(); };
+      const deleteRecording = (key) => {
+        playSynthesizerSound('click');
+        if (recordings[key]) {
+          URL.revokeObjectURL(recordings[key]);
+          const updated = { ...recordings }; delete updated[key]; setRecordings(updated);
+        }
+      };
+
+      return (
+        <div className="max-w-6xl mx-auto px-4 py-6 md:py-10 animate-fadeIn">
+          
+          {alertMsg && (
+            <div className="fixed inset-0 bg-emerald-900/40 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+              <div className="bg-white rounded-[2rem] p-8 max-w-sm w-full text-center shadow-2xl border-4 border-orange-400 animate-fadeIn">
+                <div className="text-6xl text-orange-500 mb-5 animate-pulse"><i className="fa-solid fa-face-frown-open"></i></div>
+                <h3 className="text-2xl heading-font text-emerald-900 mb-2">Notification</h3>
+                <p className="text-emerald-700 font-bold mb-8 text-base leading-relaxed">{alertMsg}</p>
+                <button onClick={() => setAlertMsg("")} className="bubble-btn bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-8 py-3.5 rounded-2xl w-full shadow-lg text-lg">Got it! / Đã hiểu</button>
+              </div>
+            </div>
+          )}
+
+          <header className="flex flex-col md:flex-row items-center justify-between mb-10 bg-white p-5 md:p-6 rounded-[2rem] shadow-md border-4 border-emerald-100 relative overflow-hidden">
+            <div className="absolute -right-10 -top-10 w-32 h-32 bg-orange-100 rounded-full opacity-50"></div>
+            <div className="absolute right-20 -bottom-10 w-24 h-24 bg-pink-100 rounded-full opacity-50"></div>
+            
+            <div className="flex items-center gap-5 mb-5 md:mb-0 cursor-pointer group z-10" onClick={() => { playSynthesizerSound('click'); setPage("home"); }}>
+              <div className="bg-gradient-to-br from-emerald-500 to-green-600 text-white w-16 h-16 rounded-[1.25rem] shadow-lg group-hover:scale-110 group-hover:rotate-6 transition-all duration-300 flex items-center justify-center border-4 border-white"><i className="fa-solid fa-graduation-cap text-3xl"></i></div>
+              <div>
+                <h1 className="text-3xl heading-font text-emerald-800 tracking-tight leading-none group-hover:text-emerald-600 transition-colors">Everybody Up 2</h1>
+                <p className="text-sm font-black text-orange-500 mt-1 uppercase tracking-widest">Fun English / Tiếng Anh Siêu Vui</p>
+              </div>
+            </div>
+            
+            <div className="flex items-center gap-4 z-10 w-full md:w-auto justify-center">
+              <div className="flex items-center gap-2 bg-orange-100 border-4 border-orange-300 text-orange-700 px-5 py-2.5 rounded-full font-black shadow-sm text-lg">
+                <i className="fa-solid fa-star text-orange-500 animate-bounce"></i><span>{stars} Stars</span>
+              </div>
+              <button onClick={() => { playSynthesizerSound('click'); setPage("sticker_board"); }} className="bubble-btn flex items-center gap-2 bg-pink-500 border-4 border-pink-400 text-white px-5 py-2.5 rounded-full font-black shadow-md hover:bg-pink-600 transition-colors text-lg">
+                <i className="fa-solid fa-wand-magic-sparkles text-xl"></i><span className="hidden sm:inline">Stickers</span>
+              </button>
+            </div>
+          </header>
+
+          {page === "home" && (
+            <div className="animate-fadeIn relative">
+              {/* MS CHIEM ENGLISH WATERMARK BADGE */}
+              <div className="flex justify-center mb-8">
+                <div className="inline-flex items-center gap-3 bg-gradient-to-r from-emerald-50 to-teal-50 border-2 border-emerald-200 px-6 py-3 rounded-full shadow-sm hover:scale-105 transition-transform duration-300 cursor-default">
+                  <div className="w-12 h-12 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-full flex items-center justify-center text-white font-black text-xl shadow-inner border-2 border-white">
+                    <i className="fa-solid fa-crown"></i>
+                  </div>
+                  <div className="text-left">
+                    <p className="text-sm font-black text-emerald-900 tracking-wide uppercase">© Ms Chiem English</p>
+                    <p className="text-xs font-bold text-emerald-600 mt-0.5"><i className="fa-solid fa-phone-volume"></i> Hotline/Zalo: 0862 104 116</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="text-center mb-12 max-w-2xl mx-auto">
+                <h2 className="text-4xl md:text-5xl heading-font text-emerald-800 mb-4">Welcome Everyone! 👋</h2>
+                <p className="text-orange-600 font-bold text-lg px-4">Choose a lesson below to learn words, play games and read! <br/><span className="text-emerald-600">(Hãy lựa chọn bài học bên dưới để bắt đầu nhé!)</span></p>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {DATA.map((unit) => (
+                  <div key={unit.id} onClick={() => { playSynthesizerSound('click'); setSelectedUnit(unit); setPage("unit_select"); }} className="card-hover cursor-pointer bg-white p-7 rounded-[2rem] border-4 border-emerald-50 shadow-md hover:border-emerald-300 relative overflow-hidden group">
+                    <div className={`absolute top-0 left-0 w-3 h-full bg-gradient-to-b ${unit.color}`}></div>
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1 pl-3 pr-2">
+                        <span className="text-sm font-black text-orange-500 uppercase tracking-widest">{unit.id.startsWith('c') ? 'Review (Ôn Tập)' : unit.id.startsWith('p') ? 'Phonics (Ngữ Âm)' : 'Lesson'}</span>
+                        <h3 className="text-2xl heading-font text-emerald-900 mt-2 group-hover:text-emerald-600 transition-colors leading-tight">{unit.title}</h3>
+                        <p className="text-base font-bold text-emerald-500/70 mt-3 flex items-center gap-2"><i className="fa-solid fa-book-open"></i> {unit.lessons.length} Lessons</p>
+                      </div>
+                      <div className={`w-14 h-14 rounded-[1.25rem] bg-gradient-to-br ${unit.color} text-white shadow-lg flex items-center justify-center transform group-hover:rotate-12 transition-transform duration-300`}><i className={`fa-solid ${unit.icon} text-2xl`}></i></div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* FOOTER WATERMARK */}
+              <div className="mt-16 text-center pb-8 opacity-90">
+                <p className="text-emerald-700 font-bold bg-white inline-block px-8 py-3 rounded-full border-2 border-emerald-100 shadow-sm cursor-default hover:border-emerald-300 transition-colors">
+                  <i className="fa-regular fa-copyright mr-1 text-emerald-500"></i> Bản quyền thuộc về <strong>Ms Chiem English</strong> <span className="mx-2 text-emerald-300">|</span> <i className="fa-brands fa-whatsapp text-emerald-500 mr-1"></i> Zalo: <strong>0862 104 116</strong>
+                </p>
+              </div>
+            </div>
+          )}
+
+          {page === "unit_select" && selectedUnit && (
+            <div className="animate-fadeIn">
+              <div className="flex items-center justify-between mb-8">
+                <button onClick={() => { playSynthesizerSound('click'); setPage("home"); }} className="bubble-btn bg-white border-4 border-emerald-100 text-emerald-700 font-extrabold px-6 py-3 rounded-[1.5rem] shadow-sm flex items-center gap-2 hover:bg-emerald-50 text-lg"><i className="fa-solid fa-arrow-left"></i> Back / Quay lại</button>
+              </div>
+              <div className="bg-gradient-to-r from-emerald-500 to-green-600 rounded-[2.5rem] p-8 md:p-10 text-white shadow-xl mb-10 flex flex-col md:flex-row items-center gap-6 relative overflow-hidden">
+                <div className="absolute right-0 top-0 w-64 h-64 bg-white opacity-10 rounded-full -translate-y-1/2 translate-x-1/3"></div>
+                <div className="w-20 h-20 flex-shrink-0 flex items-center justify-center rounded-[1.5rem] bg-white/20 backdrop-blur-md border-4 border-white/30 shadow-inner z-10"><i className={`fa-solid ${selectedUnit.icon} text-4xl`}></i></div>
+                <div className="text-center md:text-left z-10">
+                  <h2 className="text-3xl md:text-5xl heading-font mt-1 drop-shadow-md">{selectedUnit.title}</h2>
+                  <p className="text-emerald-100 font-bold text-lg mt-3">Select a lesson below / Chọn bài học phía dưới nhé!</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                {selectedUnit.lessons.map((lesson) => (
+                  <div key={lesson.id} onClick={() => { playSynthesizerSound('click'); setSelectedLesson(lesson); setPage("lesson_dashboard"); }} className="card-hover cursor-pointer bg-white p-7 rounded-[2rem] border-4 border-orange-50 hover:border-orange-300 shadow-md flex justify-between items-center group">
+                    <div className="flex items-center gap-5">
+                      <div className="w-16 h-16 rounded-[1.25rem] bg-orange-100 text-orange-600 flex items-center justify-center font-black text-2xl shadow-inner"><i className="fa-solid fa-star text-orange-500 group-hover:animate-spin" style={{ animationDuration: '3s' }}></i></div>
+                      <div>
+                        <h3 className="text-xl heading-font text-emerald-900 group-hover:text-orange-600 transition-colors leading-tight">{lesson.name}</h3>
+                        <p className="text-base font-bold text-slate-500 mt-2">{lesson.vocab.length} Words • 5 Games</p>
+                      </div>
+                    </div>
+                    <div className="w-10 h-10 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-400 group-hover:bg-orange-500 group-hover:text-white transition-colors"><i className="fa-solid fa-chevron-right text-xl"></i></div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {page === "lesson_dashboard" && selectedLesson && (
+            <div className="animate-fadeIn">
+              <div className="flex flex-col xl:flex-row items-center justify-between mb-8 gap-5">
+                <button onClick={() => { playSynthesizerSound('click'); setPage("unit_select"); }} className="bubble-btn w-full xl:w-auto bg-white border-4 border-emerald-100 text-emerald-700 font-extrabold px-6 py-3 rounded-[1.5rem] shadow-sm flex items-center justify-center gap-2 hover:bg-emerald-50 text-lg"><i className="fa-solid fa-arrow-left"></i> Back / Trở về</button>
+                
+                <div className="flex flex-col gap-3 w-full xl:w-auto items-center xl:items-end">
+                  <div className="flex flex-wrap gap-3 justify-center">
+                    <button onClick={() => { playSynthesizerSound('click'); setPage("quiz_practice"); }} className="bubble-btn bg-pink-500 border-b-4 border-pink-700 hover:bg-pink-600 text-white font-black px-4 py-2.5 rounded-2xl shadow-sm flex items-center gap-2 text-sm"><i className="fa-solid fa-file-signature"></i> 📝 Quiz</button>
+                    <button onClick={() => { playSynthesizerSound('click'); setPage("reading_practice"); }} className="bubble-btn bg-sky-500 border-b-4 border-sky-700 hover:bg-sky-600 text-white font-black px-4 py-2.5 rounded-2xl shadow-sm flex items-center gap-2 text-sm"><i className="fa-solid fa-book-open-reader"></i> 📖 Read</button>
+                    <button onClick={() => { playSynthesizerSound('click'); setPage("game_matching"); }} className="bubble-btn bg-emerald-500 border-b-4 border-emerald-700 hover:bg-emerald-600 text-white font-black px-4 py-2.5 rounded-2xl shadow-sm flex items-center gap-2 text-sm"><i className="fa-solid fa-layer-group"></i> 1. Match</button>
+                    <button onClick={() => { playSynthesizerSound('click'); setPage("game_spelling"); }} className="bubble-btn bg-orange-500 border-b-4 border-orange-700 hover:bg-orange-600 text-white font-black px-4 py-2.5 rounded-2xl shadow-sm flex items-center gap-2 text-sm"><i className="fa-solid fa-spell-check"></i> 2. Spell</button>
+                    <button onClick={() => { playSynthesizerSound('click'); setPage("game_sentence"); }} className="bubble-btn bg-purple-500 border-b-4 border-purple-700 hover:bg-purple-600 text-white font-black px-4 py-2.5 rounded-2xl shadow-sm flex items-center gap-2 text-sm"><i className="fa-solid fa-puzzle-piece"></i> 3. Build</button>
+                    <button onClick={() => { playSynthesizerSound('click'); setPage("game_memory"); }} className="bubble-btn bg-rose-500 border-b-4 border-rose-700 hover:bg-rose-600 text-white font-black px-4 py-2.5 rounded-2xl shadow-sm flex items-center gap-2 text-sm"><i className="fa-solid fa-clone"></i> 4. Memory</button>
+                    <button onClick={() => { playSynthesizerSound('click'); setPage("game_listening"); }} className="bubble-btn bg-teal-500 border-b-4 border-teal-700 hover:bg-teal-600 text-white font-black px-4 py-2.5 rounded-2xl shadow-sm flex items-center gap-2 text-sm"><i className="fa-solid fa-headphones"></i> 5. Listen</button>
+                  </div>
+                  <div className="flex flex-wrap gap-3 justify-center bg-indigo-50 px-4 py-2 rounded-[1.5rem] border-2 border-indigo-200 shadow-inner mt-2">
+                    <span className="font-black text-indigo-800 flex items-center gap-2 mr-2"><i className="fa-solid fa-brain text-purple-500 animate-pulse"></i> Super Brain:</span>
+                    <button onClick={() => { playSynthesizerSound('click'); setPage("game_speed"); }} className="bubble-btn bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 border-b-4 border-orange-700 text-white font-black px-4 py-2 rounded-[1.25rem] shadow-sm flex items-center gap-2 text-sm"><i className="fa-solid fa-bolt text-yellow-200"></i> Speed Sprint</button>
+                    <button onClick={() => { playSynthesizerSound('click'); setPage("game_bridge"); }} className="bubble-btn bg-gradient-to-r from-sky-400 to-blue-500 hover:from-sky-500 hover:to-blue-600 border-b-4 border-blue-700 text-white font-black px-4 py-2 rounded-[1.25rem] shadow-sm flex items-center gap-2 text-sm"><i className="fa-solid fa-bridge-water text-sky-100"></i> Bridge</button>
+                    <button onClick={() => { playSynthesizerSound('click'); setPage("game_sequence"); }} className="bubble-btn bg-gradient-to-r from-fuchsia-500 to-purple-600 hover:from-fuchsia-600 hover:to-purple-700 border-b-4 border-purple-800 text-white font-black px-4 py-2 rounded-[1.25rem] shadow-sm flex items-center gap-2 text-sm"><i className="fa-solid fa-lock text-pink-200"></i> Sequence</button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white border-4 border-orange-100 rounded-[2rem] p-7 shadow-md mb-10 flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden">
+                <div className="absolute right-0 bottom-0 text-9xl text-orange-50 opacity-50 -translate-y-10 translate-x-10"><i className="fa-solid fa-star"></i></div>
+                <div className="z-10">
+                  <span className="text-sm font-black text-orange-500 uppercase tracking-widest">{selectedUnit.title}</span>
+                  <h2 className="text-3xl md:text-4xl heading-font text-emerald-900 leading-tight mt-1">{selectedLesson.name}</h2>
+                  <div className="mt-5 flex flex-wrap gap-3">
+                    <button onClick={() => { playSynthesizerSound('click'); setPage("ai_story"); }} className="bubble-btn bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-600 hover:to-indigo-600 text-white font-black px-6 py-2.5 rounded-[1.25rem] shadow-md flex items-center gap-2 text-sm md:text-base border-b-4 border-indigo-700"><i className="fa-solid fa-wand-magic-sparkles"></i> ✨ Truyện AI</button>
+                    <button onClick={() => { playSynthesizerSound('click'); setPage("ai_tutor"); }} className="bubble-btn bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-black px-6 py-2.5 rounded-[1.25rem] shadow-md flex items-center gap-2 text-sm md:text-base border-b-4 border-teal-700"><i className="fa-solid fa-robot"></i> ✨ Gia Sư Cú</button>
+                  </div>
+                </div>
+                <div className="z-10 flex flex-col gap-3">
+                  <div className="flex items-center gap-3 text-emerald-700 bg-emerald-50 px-5 py-3 rounded-2xl border-2 border-emerald-200 shadow-inner">
+                    <i className="fa-solid fa-sparkles text-orange-500 animate-pulse text-xl"></i>
+                    <span className="font-bold text-base">Select games above to play! <br/><span className="text-sm font-semibold opacity-80">(Chọn mục bên trên để chơi!)</span></span>
+                  </div>
+                </div>
+              </div>
+
+              {selectedUnit.id.startsWith('c') ? (
+                <div className="mb-12">
+                  <MindMapExplorer mapData={selectedUnit.id === "c1" ? CHECK_UP_1_MIND_MAP : selectedUnit.id === "c2" ? CHECK_UP_2_MIND_MAP : selectedUnit.id === "c3" ? CHECK_UP_3_MIND_MAP : CHECK_UP_4_MIND_MAP} defaultBranchId="u1" speakText={speakText} startMicrophoneRecording={startMicrophoneRecording} stopMicrophoneRecording={stopMicrophoneRecording} deleteRecording={deleteRecording} isRecording={isRecording} activeRecordingKey={activeRecordingKey} recordings={recordings} />
+                </div>
+              ) : (
+                <React.Fragment>
+                  <div className="mb-12">
+                    <h3 className="text-3xl heading-font text-emerald-900 tracking-tight mb-8 flex items-center gap-3"><i className="fa-solid fa-book-open text-orange-500"></i> Vocabulary <span className="text-xl text-emerald-600/70 font-sans font-bold">(Từ Vựng)</span></h3>
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-6 md:gap-8">
+                      {selectedLesson.vocab.map((v, idx) => {
+                        return (
+                          <div key={idx} className="bg-white p-6 md:p-8 rounded-[2rem] border-4 border-emerald-50 shadow-md flex flex-col items-center text-center hover:border-emerald-300 transition-all hover:-translate-y-2 group">
+                            <div className="w-28 h-28 bg-orange-50 text-slate-800 flex items-center justify-center text-6xl rounded-full shadow-inner mb-6 group-hover:scale-110 transition-transform duration-300 border-4 border-orange-100">{renderVisual(v.emoji, "text-6xl")}</div>
+                            <h4 className="text-2xl heading-font text-emerald-900 capitalize select-all leading-tight">{v.word}</h4>
+                            <p className="text-sm font-black text-slate-400 mt-2">{v.phonics}</p>
+                            <p className="text-base font-bold text-orange-600 bg-orange-100 border-2 border-orange-200 px-4 py-1.5 rounded-full mt-4 w-full truncate">{v.viet}</p>
+                            <div className="w-full mt-6">
+                              <button onClick={() => { playSynthesizerSound('click'); speakText(v.word); }} className="bubble-btn w-full bg-emerald-500 hover:bg-emerald-600 text-white font-black py-3 px-4 rounded-2xl flex items-center justify-center gap-2 transition-colors text-lg shadow-sm border-b-4 border-emerald-700 active:border-b-0"><i className="fa-solid fa-volume-high text-xl"></i> Listen</button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  
+                  <div className="mb-12">
+                    <h3 className="text-3xl heading-font text-emerald-900 tracking-tight mb-8 flex items-center gap-3"><i className="fa-solid fa-comments text-pink-500"></i> Sentences <span className="text-xl text-emerald-600/70 font-sans font-bold">(Mẫu Câu)</span></h3>
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                      {selectedLesson.sentences.map((s, idx) => (
+                        <div key={idx} className="bg-white p-8 rounded-[2rem] border-4 border-pink-50 shadow-md hover:border-pink-200 transition-colors">
+                          <p className="text-2xl heading-font text-emerald-900 capitalize leading-snug">{s.eng}</p>
+                          <p className="text-orange-700 font-bold text-lg leading-relaxed mt-4 p-4 bg-orange-50 rounded-2xl border-l-4 border-orange-400">{s.vi}</p>
+                          <div className="mt-6 flex justify-end">
+                            <button onClick={() => { playSynthesizerSound('click'); speakText(s.eng); }} className="bubble-btn bg-pink-100 hover:bg-pink-200 text-pink-700 font-black py-2.5 px-6 rounded-2xl flex items-center justify-center gap-2 text-base transition-colors border-2 border-pink-300"><i className="fa-solid fa-volume-high"></i> Listen Sentence</button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </React.Fragment>
+              )}
+            </div>
+          )}
+
+          {page === "quiz_practice" && selectedLesson && <QuizPractice lesson={selectedLesson} onBack={() => setPage("lesson_dashboard")} stars={stars} setStars={setStars} />}
+          {page === "game_matching" && selectedLesson && <WordMatchingGame lesson={selectedLesson} onBack={() => setPage("lesson_dashboard")} stars={stars} setStars={setStars} />}
+          {page === "game_spelling" && selectedLesson && <SpellingQuestGame lesson={selectedLesson} onBack={() => setPage("lesson_dashboard")} stars={stars} setStars={setStars} />}
+          {page === "game_sentence" && selectedLesson && <SentenceBuilderGame lesson={selectedLesson} onBack={() => setPage("lesson_dashboard")} stars={stars} setStars={setStars} />}
+          {page === "reading_practice" && selectedLesson && <ReadingPractice lesson={selectedLesson} onBack={() => setPage("lesson_dashboard")} stars={stars} setStars={setStars} />}
+          {page === "game_memory" && selectedLesson && <MemoryGame lesson={selectedLesson} onBack={() => setPage("lesson_dashboard")} stars={stars} setStars={setStars} />}
+          {page === "game_listening" && selectedLesson && <ListeningGame lesson={selectedLesson} onBack={() => setPage("lesson_dashboard")} stars={stars} setStars={setStars} />}
+          
+          {page === "game_speed" && selectedLesson && <SpeedSprintGame lesson={selectedLesson} onBack={() => setPage("lesson_dashboard")} stars={stars} setStars={setStars} />}
+          {page === "game_bridge" && selectedLesson && <SentenceBridgeGame lesson={selectedLesson} onBack={() => setPage("lesson_dashboard")} stars={stars} setStars={setStars} />}
+          {page === "game_sequence" && selectedLesson && <MemorySequenceGame lesson={selectedLesson} onBack={() => setPage("lesson_dashboard")} stars={stars} setStars={setStars} />}
+          
+          {page === "ai_story" && selectedLesson && <AIStoryTime lesson={selectedLesson} onBack={() => setPage("lesson_dashboard")} stars={stars} setStars={setStars} />}
+          {page === "ai_tutor" && selectedLesson && <AITutorChat lesson={selectedLesson} onBack={() => setPage("lesson_dashboard")} stars={stars} setStars={setStars} />}
+
+          {page === "sticker_board" && <StickerSandboxBoard stars={stars} setStars={setStars} unlocked={unlockedStickers} setUnlocked={setUnlockedStickers} placed={placedStickers} setBg={setStickerBg} bg={stickerBg} setPlaced={setPlacedStickers} onBack={() => setPage("home")} />}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
